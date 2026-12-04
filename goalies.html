@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL Goalie Tracker — Goalie Stats</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NHL <span>Goalie</span> Tracker</h1>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html">Power Rankings</a>
+    <a href="board.html">League Form Board</a>
+    <a href="goalies.html" class="active">Goalie Stats</a>
+  </nav>
+
+  <div class="controls">
+    <div class="control">
+      <label for="goalie">Goalie</label>
+      <select id="goalie"></select>
+    </div>
+    <div class="control">
+      <label for="season">Season</label>
+      <select id="season"></select>
+    </div>
+  </div>
+
+  <div class="who" id="who"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <h2>Home / away splits</h2>
+    <div class="table-scroll">
+      <table id="splits">
+        <thead>
+          <tr>
+            <th>Split</th><th>GP</th><th>GS</th><th>Record</th>
+            <th>SA</th><th>GA</th><th>SV%</th><th>GAA</th>
+            <th>xGA</th><th>GSAA</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sub">GSAA = expected goals against minus actual goals against. Positive means he
+      stopped more than an average goalie would have on the same shots.</div>
+  </div>
+
+  <div class="card">
+    <h2>Rest &amp; back-to-backs</h2>
+    <div class="table-scroll">
+      <table id="rest">
+        <thead>
+          <tr>
+            <th>Rest</th><th>GP</th><th>Record</th><th>SA</th><th>GA</th>
+            <th>SV%</th><th>GAA</th><th>xGA</th><th>GSAA</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sub">Rest is measured from his previous appearance, not the team's
+      schedule. "Back-to-back" means consecutive calendar days.</div>
+  </div>
+
+  <div class="card">
+    <h2>Overtime &amp; shootout</h2>
+    <div class="grid2">
+      <div>
+        <div class="split-title">Overtime (3-on-3)</div>
+        <div class="table-scroll">
+          <table id="otTable">
+            <thead>
+              <tr><th>GP</th><th>OTW</th><th>OTL</th><th>Record</th><th>Win%</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="split-title">Shootout</div>
+        <div class="table-scroll">
+          <table id="soTable">
+            <thead>
+              <tr><th>GP</th><th>SOW</th><th>SOL</th><th>Record</th><th>Win%</th><th>SA</th><th>SV%</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="sub" id="otsoCombined"></div>
+  </div>
+
+  <div class="card">
+    <h2>Recent form <span id="formSub" style="color:var(--muted);font-weight:400"></span></h2>
+    <div id="formBody"></div>
+  </div>
+
+  <div class="card">
+    <h2>Consistency <span id="consistencySub" style="color:var(--muted);font-weight:400"></span></h2>
+    <div id="consistencyBody"></div>
+  </div>
+
+  <div class="card">
+    <h2>Workload <span id="workloadSub" style="color:var(--muted);font-weight:400"></span></h2>
+    <div id="workloadBody"></div>
+  </div>
+
+  <div class="card">
+    <h2>Shot map <span id="shotSummary" style="color:var(--muted);font-weight:400"></span></h2>
+    <div class="shot-toolbar">
+      <div class="seg-group">
+        <div class="seg" id="shotRange">
+          <button data-range="season" class="active">Full season</button>
+          <button data-range="last4">Last 4 games</button>
+        </div>
+        <div class="seg" id="shotFilter">
+          <button data-mode="all" class="active">All attempts</button>
+          <button data-mode="saves">Saves</button>
+          <button data-mode="goals">Goals</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot save"></i>Save</span>
+        <span><i class="dot goal"></i>Goal</span>
+        <span><i class="dot miss"></i>Missed</span>
+      </div>
+    </div>
+    <div id="shotmap"></div>
+    <div class="sub">Goalie's net is on the right. Hover any dot for details.
+      Shots from beyond centre ice are drawn on the centre line.
+      The range toggle changes the map and the tables below it.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Danger zones <span id="dangerRange" class="range-label"></span></h2><div id="danger"></div></div>
+    <div class="card"><h2>By situation <span id="situationRange" class="range-label"></span></h2><div id="situation"></div></div>
+  </div>
+  <div class="sub">Toggle full season / last 4 games with the shot map above.</div>
+
+  <div class="card">
+    <h2>Goals against <span id="goalCount" style="color:var(--muted);font-weight:400"></span></h2>
+    <div class="table-scroll scroll-box">
+      <table id="goalList">
+        <thead>
+          <tr>
+            <th>Date</th><th>Opp</th><th>Per</th><th>Time</th>
+            <th>Shooter</th><th>Dist</th><th>Str</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Game log <span id="rowCount" style="color:var(--muted);font-weight:400"></span></h2>
+    <div class="table-scroll scroll-box">
+      <table id="games">
+        <thead>
+          <tr>
+            <th data-key="date">Date</th>
+            <th data-key="opp">Opp</th>
+            <th data-key="home">Home/Away</th>
+            <th data-key="started">Starter/Relief</th>
+            <th data-key="decision">Result</th>
+            <th data-key="sa">SA</th>
+            <th data-key="ga">GA</th>
+            <th data-key="xga">xGA</th>
+            <th data-key="sv">SV%</th>
+            <th data-key="toi">TOI</th>
+            <th data-key="pulled">Pulled</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sub">Pulled = replaced by another goalie.</div>
+  </div>
+
+  <footer>
+    Data: NHL public API, 2026–27 regular season. Refresh with
+    <code>run-pipeline.bat</code>. Not affiliated with the NHL.
+  </footer>
+</div>
+
+<script src="data/index.js"></script>
+<script>
+/* ==================================================================
+   NHL Goalie Tracker -- 2026-27 season
+   data/index.js        -> window.GOALIE_INDEX
+   data/goalie-<id>.js  -> window.GOALIE_DATA[<id>]
+================================================================== */
+const INDEX = window.GOALIE_INDEX;
+window.GOALIE_DATA = window.GOALIE_DATA || {};
+
+if (!INDEX || !INDEX.goalies || !INDEX.goalies.length) {
+  document.querySelector('.wrap').innerHTML =
+    '<div class="error"><strong>No data yet.</strong><br><br>' +
+    'Double-click <code>run-pipeline.bat</code> in this folder, wait for it to finish, ' +
+    'then refresh this page.</div>';
+  throw new Error('no data');
+}
+
+const state = { goalieId: INDEX.goalies[0].id, season: INDEX.seasons[0], sortKey: 'date', sortDir: -1 };
+
+// Allow a link like goalies.html?goalie=<id> (used by the league form board).
+const wantedGoalie = new URLSearchParams(location.search).get('goalie');
+if (wantedGoalie && INDEX.goalies.some((g) => String(g.id) === wantedGoalie)) {
+  state.goalieId = wantedGoalie;
+}
+const loadState = {};
+let shotMode = 'all';
+let shotRange = 'season';
+let renderToken = 0;
+
+const $ = (id) => document.getElementById(id);
+const svp = (n) => (n == null || isNaN(n)) ? '—' : n.toFixed(3);
+const num = (n) => (n == null || isNaN(n)) ? '—' : String(n);
+const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+));
+
+function resultLabel(g) {
+  if (!g.decision) return 'No decision';
+  if (g.decision === 'W') {
+    return g.endedIn === 'OT' ? 'Overtime Win'
+      : g.endedIn === 'SO' ? 'Shootout Win' : 'Win';
+  }
+  if (g.decision === 'O') {
+    return g.endedIn === 'SO' ? 'Shootout Loss' : 'Overtime Loss';
+  }
+  if (g.decision === 'L') return 'Loss';
+  return g.decision;
+}
+
+$('stamp').textContent = 'Data updated ' + INDEX.generatedAt;
+
+/* ---------- loading one goalie file ---------- */
+function loadGoalie(id) {
+  return new Promise((resolve) => {
+    if (!id) return resolve(null);
+    if (window.GOALIE_DATA[id]) return resolve(window.GOALIE_DATA[id]);
+    if (loadState[id] === 'missing') return resolve(null);
+    const script = document.createElement('script');
+    script.src = 'data/goalie-' + id + '.js';
+    script.onload = () => {
+      loadState[id] = window.GOALIE_DATA[id] ? 'loaded' : 'missing';
+      resolve(window.GOALIE_DATA[id] || null);
+    };
+    script.onerror = () => { loadState[id] = 'missing'; resolve(null); };
+    document.head.appendChild(script);
+  });
+}
+
+function goalieMeta() {
+  return INDEX.goalies.find((g) => String(g.id) === String(state.goalieId)) || INDEX.goalies[0];
+}
+
+function seasonData() {
+  const g = window.GOALIE_DATA[state.goalieId];
+  return g ? (g.seasons[state.season] || null) : null;
+}
+
+/* ---------- dropdowns ---------- */
+function fillSelectors() {
+  const gSel = $('goalie');
+  INDEX.goalies.forEach((g) => {
+    const o = document.createElement('option');
+    o.value = g.id;
+    o.textContent = `${g.name} (${g.team || '—'})`;
+    gSel.appendChild(o);
+  });
+  gSel.value = String(state.goalieId);
+
+  const sSel = $('season');
+  INDEX.seasons.forEach((s) => {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s;
+    sSel.appendChild(o);
+  });
+  sSel.value = state.season;
+}
+
+/* ---------- summary ---------- */
+function summarize(games) {
+  let sa = 0, ga = 0, saves = 0, toi = 0, w = 0, l = 0, o = 0, so = 0, gs = 0, pulled = 0;
+  for (const g of games) {
+    sa += g.sa || 0;
+    ga += g.ga || 0;
+    saves += g.saves || 0;
+    toi += g.toi || 0;
+    if (g.started) gs++;
+    if (g.pulled) pulled++;
+    if (g.decision === 'W') w++;
+    else if (g.decision === 'L') l++;
+    else if (g.decision === 'O') o++;
+    if (g.ga === 0 && (g.toi || 0) >= 59) so++;
+  }
+  return {
+    gp: games.length, gs, w, l, o, so, sa, ga, saves, toi, pulled,
+    sv: sa > 0 ? saves / sa : null,
+    gaa: toi > 0 ? (ga * 60) / toi : null,
+  };
+}
+
+function renderTiles(games) {
+  const s = summarize(games);
+  const xga = games.reduce((t, g) => t + (g.xga || 0), 0);
+  const gsaa = xga - s.ga;
+  const tiles = [
+    { k: 'GP', v: s.gp, sub: `${s.gs} started` },
+    { k: 'Record', v: `${s.w}-${s.l}-${s.o}` },
+    { k: 'SV%', v: svp(s.sv), cls: s.sv >= 0.9 ? 'good' : 'bad' },
+    { k: 'GAA', v: s.gaa == null ? '—' : s.gaa.toFixed(2), cls: s.gaa != null && s.gaa <= 2.75 ? 'good' : 'bad' },
+    { k: 'Shots faced', v: s.sa },
+    { k: 'Goals against', v: s.ga, sub: 'excl. shootout' },
+    { k: 'xGA', v: xga.toFixed(1) },
+    { k: 'GSAA', v: (gsaa > 0 ? '+' : '') + gsaa.toFixed(1), cls: gsaa > 0 ? 'good' : 'bad' },
+    { k: 'Shutouts', v: s.so, cls: s.so > 0 ? 'good' : '' },
+    { k: 'Pulled', v: s.pulled, cls: s.pulled > 0 ? 'bad' : '' },
+  ];
+  $('tiles').innerHTML = tiles.map((t) =>
+    `<div class="tile"><div class="k">${t.k}</div>`
+    + `<div class="v ${t.cls || ''}">${t.v}</div>`
+    + (t.sub ? `<div class="sub2">${t.sub}</div>` : '')
+    + '</div>'
+  ).join('');
+}
+
+/* ---------- home / away splits ---------- */
+function splitLine(label, games) {
+  const s = summarize(games);
+  const xga = games.reduce((t, g) => t + (g.xga || 0), 0);
+  return { label, s, xga, gsaa: xga - s.ga };
+}
+
+function renderSplits(games) {
+  const rows = [
+    splitLine('Home', games.filter((g) => g.home)),
+    splitLine('Away', games.filter((g) => !g.home)),
+    splitLine('Total', games),
+  ];
+  const body = rows.map((r) => {
+    const s = r.s;
+    const tone = r.gsaa > 0 ? 'up' : r.gsaa < 0 ? 'down' : '';
+    return `<tr>
+      <td>${r.label}</td>
+      <td>${s.gp}</td>
+      <td>${s.gs}</td>
+      <td>${s.w}-${s.l}-${s.o}</td>
+      <td>${s.sa}</td>
+      <td>${s.ga}</td>
+      <td>${svp(s.sv)}</td>
+      <td>${s.gaa == null ? '—' : s.gaa.toFixed(2)}</td>
+      <td>${r.xga.toFixed(1)}</td>
+      <td class="${tone}">${(r.gsaa > 0 ? '+' : '') + r.gsaa.toFixed(1)}</td>
+    </tr>`;
+  }).join('');
+  document.querySelector('#splits tbody').innerHTML = body;
+}
+
+/* ---------- rest & back-to-backs ---------- */
+function restLine(label, games) {
+  const s = summarize(games);
+  const xga = games.reduce((t, g) => t + (g.xga || 0), 0);
+  const gsaa = xga - s.ga;
+  return `<tr>
+    <td>${label}</td>
+    <td>${s.gp}</td>
+    <td>${s.w}-${s.l}-${s.o}</td>
+    <td>${s.sa}</td>
+    <td>${s.ga}</td>
+    <td>${svp(s.sv)}</td>
+    <td>${s.gaa == null ? '—' : s.gaa.toFixed(2)}</td>
+    <td>${xga.toFixed(1)}</td>
+    <td class="${gsaa > 0 ? 'up' : gsaa < 0 ? 'down' : ''}">${(gsaa > 0 ? '+' : '') + gsaa.toFixed(1)}</td>
+  </tr>`;
+}
+
+function renderRest(games) {
+  const ordered = games.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const buckets = { 0: [], 1: [], 2: [] };
+  for (let i = 1; i < ordered.length; i++) {
+    const gap = Math.round(
+      (Date.parse(ordered[i].date + 'T00:00:00Z')
+        - Date.parse(ordered[i - 1].date + 'T00:00:00Z')) / 86400000
+    );
+    const rest = Math.max(0, gap - 1);
+    buckets[rest === 0 ? 0 : rest === 1 ? 1 : 2].push(ordered[i]);
+  }
+  document.querySelector('#rest tbody').innerHTML = [
+    restLine('2+ days rest', buckets[2]),
+    restLine('1 day rest', buckets[1]),
+    restLine('Back-to-back (0 days)', buckets[0]),
+  ].join('');
+}
+
+/* ---------- overtime & shootout ---------- */
+function renderOvertime(games) {
+  const ot = games.filter((g) => g.endedIn === 'OT');
+  const so = games.filter((g) => g.endedIn === 'SO' && g.so);
+  const line = (list) => {
+    const s = summarize(list);
+    const decided = s.w + s.o;
+    return `<tr>
+      <td>${s.gp}</td><td>${s.w}</td><td>${s.o}</td>
+      <td>${s.w}-${s.o}</td>
+      <td>${decided ? (s.w / decided).toFixed(3) : '—'}</td>
+    </tr>`;
+  };
+  const soLine = (list) => {
+    const s = summarize(list);
+    const decided = s.w + s.o;
+    const att = list.reduce((n, g) => n + ((g.so && g.so.att) || 0), 0);
+    const saves = list.reduce((n, g) => n + ((g.so && g.so.saves) || 0), 0);
+    return `<tr>
+      <td>${s.gp}</td><td>${s.w}</td><td>${s.o}</td>
+      <td>${s.w}-${s.o}</td>
+      <td>${decided ? (s.w / decided).toFixed(3) : '—'}</td>
+      <td>${att}</td>
+      <td>${att ? svp(saves / att) : '—'}</td>
+    </tr>`;
+  };
+  document.querySelector('#otTable tbody').innerHTML = line(ot);
+  document.querySelector('#soTable tbody').innerHTML = soLine(so);
+
+  const all = summarize(ot.concat(so));
+  const decided = all.w + all.o;
+  document.getElementById('otsoCombined').textContent =
+    `All OT/SO: ${all.gp} GP · ${all.w} win${all.w === 1 ? '' : 's'} · `
+    + `${all.o} loss${all.o === 1 ? '' : 'es'}`
+    + (decided ? ` · ${(all.w / decided).toFixed(3)} win rate` : '');
+}
+
+/* ---------- who header ---------- */
+function renderWho() {
+  const g = goalieMeta();
+  const img = g.headshot
+    ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
+    : '';
+  const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' · ');
+  $('who').innerHTML = `${img}
+    <div>
+      <div class="name">${escapeHtml(g.name)}</div>
+      <div class="meta">${escapeHtml(bits)}</div>
+    </div>`;
+}
+
+/* ---------- consistency ---------- */
+function renderConsistency(games) {
+  const box = $('consistencyBody');
+  const sub = $('consistencySub');
+  if (!box) return;
+
+  const starts = (games || [])
+    .filter((g) => g.started && g.xga != null && (g.toi || 0) >= 20)
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  sub.textContent = '';
+
+  if (starts.length < 5) {
+    box.innerHTML = '<div class="empty">Needs at least 5 starts of 20+ minutes for a consistency reading.</div>';
+    return;
+  }
+
+  const vals = starts.map((g) => g.xga - g.ga);
+  const n = vals.length;
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(vals.reduce((a, v) => a + (v - mean) * (v - mean), 0) / n);
+  const qs = vals.filter((v) => v > 0).length;
+  const strong = vals.filter((v) => v >= 2).length;
+  const soft = vals.filter((v) => v <= -2).length;
+  const best = Math.max(...vals);
+  const worst = Math.min(...vals);
+
+  const pct = (x) => `${Math.round((x / n) * 100)}%`;
+  const signed = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+  const qsRate = qs / n;
+  const qsCls = qsRate >= 0.60 ? 'up' : qsRate <= 0.40 ? 'down' : 'flat';
+  const volLabel = sd < 1.2 ? 'Steady' : sd <= 1.7 ? 'Typical' : 'High variance';
+  const volCls = sd < 1.2 ? 'up' : sd <= 1.7 ? 'flat' : 'warn';
+
+  sub.textContent = `(${n} starts)`;
+
+  const metric = (label, value, valueCls, subText, tip) => `
+    <div class="form-metric"${tip ? ` title="${tip}"` : ''}>
+      <div class="k">${label}</div>
+      <div class="v ${valueCls || ''}">${value}</div>
+      <div class="base">${subText}</div>
+    </div>`;
+
+  const grid = [
+    metric('Quality starts', pct(qs), qsCls, `${qs} of ${n} · GSAA above 0`),
+    metric('Strong games', pct(strong), strong ? 'up' : 'flat', 'GSAA ≥ +2'),
+    metric('Soft games', pct(soft), soft ? 'down' : 'flat', 'GSAA ≤ −2'),
+    metric('Volatility', sd.toFixed(2), volCls, `${volLabel} · std dev`,
+      'Spread of per-game GSAA. Lower is steadier: under 1.20 steady, 1.20–1.70 typical, over 1.70 high variance.'),
+    metric('Avg GSAA', signed(mean), mean > 0 ? 'up' : mean < 0 ? 'down' : 'flat', 'per start'),
+    metric('Best / worst', `${signed(best)}/${signed(worst)}`, 'flat', 'single starts'),
+  ].join('');
+
+  const W = 1000, H = 190, padL = 44, padR = 14, padT = 14, padB = 26;
+  const maxAbs = Math.max(2.5, ...vals.map((v) => Math.abs(v) + 0.5));
+  const x = (i) => padL + (i / (n - 1)) * (W - padL - padR);
+  const y = (v) => padT + (1 - (v + maxAbs) / (2 * maxAbs)) * (H - padT - padB);
+
+  const path = vals.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const dots = starts.map((g, i) => {
+    const v = vals[i];
+    const color = v > 0 ? '#4ade80' : v < 0 ? '#f87171' : '#8fa0bd';
+    const r = 2.6 + Math.min(2.2, Math.abs(v) * 0.7);
+    const tip = `${g.date} vs ${g.opp}: ${signed(v)} GSAA `
+      + `(${g.ga} GA on ${g.sa} SA, xGA ${g.xga.toFixed(1)})`;
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${r.toFixed(1)}" `
+      + `fill="${color}" opacity="0.9"><title>${escapeHtml(tip)}</title></circle>`;
+  }).join('');
+
+  const gridline = (v, color, dash) => `
+    <line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"
+      stroke="${color}" stroke-width="1" stroke-dasharray="${dash}" opacity="0.8"/>`;
+
+  const first = starts[0].date.slice(5), last = starts[n - 1].date.slice(5);
+
+  box.innerHTML = `
+    <div class="tile-grid">${grid}</div>
+    <div class="cons-strip">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="Goals saved above expected in each start">
+        ${gridline(2, '#4ade80', '4 4')}
+        ${gridline(0, '#8fa0bd', '0')}
+        ${gridline(-2, '#f87171', '4 4')}
+        <text x="${padL - 8}" y="${y(2) + 4}" fill="#4ade80" font-size="11" text-anchor="end">+2</text>
+        <text x="${padL - 8}" y="${y(0) + 4}" fill="#8fa0bd" font-size="11" text-anchor="end">0</text>
+        <text x="${padL - 8}" y="${y(-2) + 4}" fill="#f87171" font-size="11" text-anchor="end">−2</text>
+        <path d="${path}" fill="none" stroke="#8fa0bd" stroke-width="1" opacity="0.25"/>
+        ${dots}
+        <text x="${padL}" y="${H - 6}" fill="#8fa0bd" font-size="11">${first}</text>
+        <text x="${W - padR}" y="${H - 6}" fill="#8fa0bd" font-size="11" text-anchor="end">${last}</text>
+      </svg>
+    </div>
+    <div class="sub">Each dot is a start (20+ min). Above the line = he stopped more than expected;
+      below = less. Strong = GSAA ≥ +2, soft = GSAA ≤ −2.</div>
+    <div class="sub">Volatility is the spread of per-game GSAA (std dev), so lower is more consistent:
+      under 1.20 = steady, 1.20–1.70 = typical, over 1.70 = high variance. Pair it with quality
+      starts — steady can still mean below average.</div>`;
+}
+
+/* ---------- workload ---------- */
+function renderWorkload(games, shots) {
+  const box = $('workloadBody');
+  const sub = $('workloadSub');
+  if (!box) return;
+
+  const played = (games || []).filter((g) => (g.toi || 0) > 0);
+  sub.textContent = '';
+
+  if (!played.length) {
+    box.innerHTML = '<div class="empty">No appearances yet.</div>';
+    return;
+  }
+
+  const toi = played.reduce((a, g) => a + (g.toi || 0), 0);
+  const sa = played.reduce((a, g) => a + (g.sa || 0), 0);
+  const onGoal = (shots || []).filter((s) => s.result !== 'miss');
+  const hd = onGoal.filter((s) => s.distance != null && s.distance < 10).length;
+
+  const sa60 = toi ? (sa * 60) / toi : null;
+  const hd60 = toi ? (hd * 60) / toi : null;
+  const hdShare = sa ? hd / sa : null;
+  const busiest = played.reduce((m, g) => ((g.sa || 0) > (m.sa || 0) ? g : m), played[0]);
+
+  sub.textContent = `(${played.length} appearance${played.length === 1 ? '' : 's'} · ${Math.round(toi)} min)`;
+
+  const metric = (label, value, valueCls, subText, tip) => `
+    <div class="form-metric"${tip ? ` title="${tip}"` : ''}>
+      <div class="k">${label}</div>
+      <div class="v ${valueCls || ''}">${value}</div>
+      <div class="base">${subText}</div>
+    </div>`;
+
+  const grid = [
+    metric('Shots per 60\u00A0min', sa60 == null ? '—' : sa60.toFixed(1), 'flat', 'shots on goal',
+      'Shots on goal faced per 60 minutes, pooled by ice time across all appearances.'),
+    metric('High-danger shots per 60\u00A0min', hd60 == null ? '—' : hd60.toFixed(1), 'flat', 'inside 10 ft',
+      'High-danger shots on goal (inside 10 feet) faced per 60 minutes.'),
+    metric('High-danger share', hdShare == null ? '—' : `${Math.round(hdShare * 100)}%`, 'flat',
+      `${hd} of ${sa} shots`,
+      'Share of the shots he faced that came from inside 10 feet.'),
+    metric('Busiest night', `${busiest.sa || 0} SA`, 'flat',
+      `${busiest.date.slice(5)} vs ${busiest.opp}`,
+      'His single game with the most shots on goal faced.'),
+  ].join('');
+
+  box.innerHTML = `
+    <div class="tile-grid">${grid}</div>
+    <div class="sub">Per-60 rates are pooled by ice time, not averaged game by game, so a short
+      relief stint does not count the same as a full start. High-danger = shots from inside 10 feet.
+      Shootouts are excluded.</div>`;
+}
+
+/* ---------- game log table ---------- */
+function renderTable(games) {
+  const key = state.sortKey, dir = state.sortDir;
+  const rows = games.slice().sort((a, b) => {
+    let av = a[key], bv = b[key];
+    if (key === 'home' || key === 'started' || key === 'pulled') {
+      av = av ? 1 : 0; bv = bv ? 1 : 0;
+    }
+    if (av == null) av = -Infinity;
+    if (bv == null) bv = -Infinity;
+    if (av < bv) return -1 * dir;
+    if (av > bv) return 1 * dir;
+    return 0;
+  });
+
+  $('rowCount').textContent = `(${games.length} games)`;
+
+  const body = rows.map((g) => {
+    return `<tr>
+      <td>${g.date}</td>
+      <td>${g.opp || '—'}</td>
+      <td>${g.home ? 'Home' : 'Away'}</td>
+      <td>${g.started ? 'Starter' : 'Relief'}</td>
+      <td>${resultLabel(g)}</td>
+      <td>${num(g.sa)}</td>
+      <td>${num(g.ga)}</td>
+      <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
+      <td>${svp(g.sv)}</td>
+      <td>${g.toi ? Math.round(g.toi) : '—'}</td>
+      <td>${g.pulled ? '<span class="tag L">P</span>' : ''}</td>
+    </tr>`;
+  }).join('');
+
+  document.querySelector('#games tbody').innerHTML =
+    body || '<tr><td colspan="11" class="empty">No games in this season.</td></tr>';
+
+  document.querySelectorAll('#games thead th').forEach((th) => {
+    th.classList.toggle('sorted', th.dataset.key === key);
+  });
+}
+
+/* ---------- shot map ---------- */
+const SHOT_COLORS = { goal: '#ef4444', save: '#38bdf8', miss: '#64748b' };
+
+function rinkMarkup(shots) {
+  // Draw goals last so their hollow rings stay hoverable even when a save or
+  // missed shot sits in the same spot.
+  const ordered = shots.slice().sort(
+    (a, b) => Number(a.result === 'goal') - Number(b.result === 'goal')
+  );
+  const dots = ordered.map((s) => {
+    const isGoal = s.result === 'goal';
+    const r = isGoal ? 0.85 : s.result === 'save' ? 1.0 : 0.75;
+    const op = isGoal ? 1 : s.result === 'save' ? 0.45 : 0.28;
+    const outcome = isGoal ? 'GOAL' : s.result === 'save' ? 'saved' : 'missed';
+    const tip = `${s.date} P${s.period} ${s.time} vs ${s.opp} — ${s.shooter || '?'} `
+      + `(${s.type}, ${s.distance} ft${s.rebound ? ', rebound' : ''}, ${s.strength}) ${outcome}`;
+    // Goals are hollow rings so they do not blend into the faceoff dots.
+    const paint = isGoal
+      ? `fill="none" stroke="${SHOT_COLORS.goal}" stroke-width="0.3"`
+      : `fill="${SHOT_COLORS[s.result]}"`;
+    // The map is a half rink. A shot from beyond centre ice sits on the
+    // centre line; its tooltip still shows the true distance.
+    return `<circle cx="${Math.max(s.x, 0)}" cy="${s.y}" r="${r}" ${paint} opacity="${op}" pointer-events="all">`
+      + `<title>${escapeHtml(tip)}</title></circle>`;
+  }).join('');
+
+  return `
+  <div class="rink-wrap">
+  <svg viewBox="-3 -46 108 92" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Shot map">
+    <defs>
+      <pattern id="net" width="1.2" height="1.2" patternUnits="userSpaceOnUse">
+        <path d="M0 0 L1.2 1.2 M1.2 0 L0 1.2" stroke="#cbd5e1" stroke-width="0.25"/>
+      </pattern>
+    </defs>
+    <path d="M0,-42.5 H72 A28,28 0 0 1 100,-14.5 V14.5 A28,28 0 0 1 72,42.5 H0 Z"
+          fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="0" y1="-42.5" x2="0" y2="42.5" stroke="#ef4444" stroke-width="0.8"/>
+    <line x1="25" y1="-42.5" x2="25" y2="42.5" stroke="#2563eb" stroke-width="1"/>
+    <line x1="89" y1="-42.5" x2="89" y2="42.5" stroke="#ef4444" stroke-width="0.8"/>
+    <circle cx="69" cy="22" r="15" fill="none" stroke="#ef4444" stroke-width="0.7"/>
+    <circle cx="69" cy="-22" r="15" fill="none" stroke="#ef4444" stroke-width="0.7"/>
+    <circle cx="69" cy="22" r="1" fill="#ef4444"/>
+    <circle cx="69" cy="-22" r="1" fill="#ef4444"/>
+    <circle cx="20" cy="22" r="1" fill="#ef4444"/>
+    <circle cx="20" cy="-22" r="1" fill="#ef4444"/>
+    <path d="M89,-6 A6,6 0 0 0 89,6 Z" fill="#bfdbfe" stroke="#ef4444" stroke-width="0.7"/>
+    <rect x="89" y="-3" width="3" height="6" fill="url(#net)" stroke="#64748b" stroke-width="0.6"/>
+    ${dots}
+  </svg>
+  </div>`;
+}
+
+function renderShots(season) {
+  $('shotmap').innerHTML = '';
+  $('danger').innerHTML = '';
+  $('situation').innerHTML = '';
+  $('shotSummary').textContent = '';
+  $('goalCount').textContent = '';
+  $('dangerRange').textContent = '';
+  $('situationRange').textContent = '';
+  document.querySelector('#goalList tbody').innerHTML = '';
+
+  if (!season || !season.shots || !season.shots.length) {
+    $('shotmap').innerHTML = '<div class="empty">No shot data for this goalie.</div>';
+    return;
+  }
+
+  // Range toggle: the whole season, or only the games in his last four.
+  const allGames = (season.games || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const last4Dates = new Set(
+    [...new Set(allGames.map((g) => g.date))].slice(-4)
+  );
+  const dates = shotRange === 'last4' ? last4Dates : null;
+  const all = dates ? season.shots.filter((s) => dates.has(s.date)) : season.shots;
+
+  if (!all.length) {
+    $('shotmap').innerHTML = '<div class="empty">No shots in this range.</div>';
+    return;
+  }
+
+  const goals = all.filter((s) => s.result === 'goal');
+  const saves = all.filter((s) => s.result === 'save');
+  const onGoal = saves.length + goals.length;
+
+  const rangeLabel = dates
+    ? `last ${Math.min(4, allGames.length)} game${Math.min(4, allGames.length) === 1 ? '' : 's'}`
+    : `${season.games.length} games`;
+  $('shotSummary').textContent =
+    `(${rangeLabel} · ${onGoal} on goal · ${goals.length} goals · `
+    + `${onGoal ? svp(saves.length / onGoal) : '—'} SV%)`;
+
+  const rangeName = dates ? 'Last 4 games' : 'Full season';
+  $('dangerRange').textContent = `(${rangeName})`;
+  $('situationRange').textContent = `(${rangeName})`;
+
+  const shown = shotMode === 'goals' ? goals : shotMode === 'saves' ? saves : all;
+  $('shotmap').innerHTML = rinkMarkup(shown);
+
+  /* danger zones and situations share one row builder */
+  const bucketLine = (label, shots) => {
+    const onGoal = shots.filter((s) => s.result !== 'miss');
+    const goals = onGoal.filter((s) => s.result === 'goal').length;
+    const xg = onGoal.reduce((t, s) => t + (s.xg || 0), 0);
+    const sv = onGoal.length ? (onGoal.length - goals) / onGoal.length : null;
+    const gsaa = xg - goals;
+    return `<tr><td>${label}</td><td>${onGoal.length}</td><td>${goals}</td>`
+      + `<td>${sv == null ? '—' : svp(sv)}</td>`
+      + `<td>${xg.toFixed(1)}</td>`
+      + `<td class="${gsaa > 0 ? 'up' : gsaa < 0 ? 'down' : ''}">`
+      + `${gsaa > 0 ? '+' : ''}${gsaa.toFixed(1)}</td></tr>`;
+  };
+
+  const zones = [
+    { label: 'High <10 ft', min: 0, max: 10 },
+    { label: 'Medium 10–25', min: 10, max: 25 },
+    { label: 'Low 25+ ft', min: 25, max: 9999 },
+  ];
+  $('danger').innerHTML =
+    '<table><thead><tr><th>Zone</th><th>SA</th><th>GA</th>'
+    + '<th>SV%</th><th>xG</th><th>GSAA</th></tr></thead><tbody>'
+    + zones.map((z) => bucketLine(
+      z.label,
+      all.filter((s) => s.distance >= z.min && s.distance < z.max)
+    )).join('')
+    + '</tbody></table>'
+    + '<div class="sub">Distance from the net, in feet.</div>';
+
+  const situations = [
+    { key: '5v5', label: '5v5' },
+    { key: 'PP', label: 'Power play' },
+    { key: 'PK', label: 'Penalty kill' },
+    { key: 'EA', label: 'Extra attacker' },
+    { key: 'other', label: '4v4 / 3v3 / penalty shot' },
+  ];
+  $('situation').innerHTML =
+    '<table><thead><tr><th>Situation</th><th>SA</th><th>GA</th>'
+    + '<th>SV%</th><th>xG</th><th>GSAA</th></tr></thead><tbody>'
+    + situations.map((x) => ({ x, shots: all.filter((s) => (s.sit || 'other') === x.key) }))
+      .filter(({ x, shots }) => (x.key !== 'other' && x.key !== 'EA')
+        || shots.some((s) => s.result !== 'miss'))
+      .map(({ x, shots }) => bucketLine(x.label, shots))
+      .join('')
+    + '</tbody></table>'
+    + '<div class="sub">From the goalie\'s point of view. Extra attacker = the other team '
+    + 'pulled its goalie with no penalty in play (usually 6-on-5).</div>';
+
+  /* goals against list */
+  $('goalCount').textContent = `(${goals.length})`;
+  const goalRows = goals
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || a.period - b.period)
+    .map((g) => `<tr>
+      <td>${g.date}</td>
+      <td>${g.opp}</td>
+      <td>${g.period}</td>
+      <td>${g.time}</td>
+      <td>${escapeHtml(g.shooter)}</td>
+      <td>${g.distance}</td>
+      <td>${g.strength}</td>
+    </tr>`).join('');
+
+  document.querySelector('#goalList tbody').innerHTML = goalRows
+    || '<tr><td colspan="7" class="empty">No goals against this season.</td></tr>';
+}
+
+/* ---------- recent form ---------- */
+function renderForm(form) {
+  const sub = $('formSub'), body = $('formBody');
+  if (!form) {
+    sub.textContent = '';
+    body.innerHTML = '<div class="empty">Not enough appearances yet for a recent-form reading '
+      + '(needs at least 7 games: 4 in the window plus 3 before it).</div>';
+    return;
+  }
+
+  sub.textContent = `(last ${form.window} vs. the ${form.priorGames} games before them)`;
+
+  const gaaDelta = (form.gaa != null && form.gaaBase != null) ? form.gaa - form.gaaBase : null;
+
+  const metric = (label, value, deltaText, deltaCls, baseText) => `
+    <div class="form-metric">
+      <div class="k">${label}</div>
+      <div class="v">${value}</div>
+      <div class="d ${deltaCls}">${deltaText}</div>
+      <div class="base">${baseText}</div>
+    </div>`;
+
+  const svCls = form.svDelta == null ? 'flat' : form.svDelta > 0 ? 'up' : form.svDelta < 0 ? 'down' : 'flat';
+  const gaaCls = gaaDelta == null ? 'flat' : gaaDelta < 0 ? 'up' : gaaDelta > 0 ? 'down' : 'flat';
+  const hdCls = form.hdDelta == null ? 'flat' : form.hdDelta > 0 ? 'up' : form.hdDelta < 0 ? 'down' : 'flat';
+  const gsaaCls = form.gsaa60Delta == null ? 'flat' : form.gsaa60Delta > 0 ? 'up' : form.gsaa60Delta < 0 ? 'down' : 'flat';
+  const signed = (v, digits) => (v > 0 ? '+' : '') + v.toFixed(digits);
+
+  const grid = [
+    metric('SV% (L4)', svp(form.sv),
+      form.svDelta == null ? '—'
+        : (form.svDelta > 0 ? '▲ ' : '▼ ') + Math.abs(form.svDelta).toFixed(3),
+      svCls, 'prior ' + svp(form.svBase)),
+    metric('GAA (L4)', form.gaa == null ? '—' : form.gaa.toFixed(2),
+      gaaDelta == null ? '—' : (gaaDelta > 0 ? '▲ ' : '▼ ') + Math.abs(gaaDelta).toFixed(2),
+      gaaCls, 'prior ' + (form.gaaBase == null ? '—' : form.gaaBase.toFixed(2))),
+    metric('High-danger SV%', svp(form.hd),
+      form.hdDelta == null ? '—'
+        : (form.hdDelta > 0 ? '▲ ' : '▼ ') + Math.abs(form.hdDelta).toFixed(3),
+      hdCls, 'prior ' + svp(form.hdBase)),
+    metric('GSAA/60 (L4)', form.gsaa60 == null ? '—' : signed(form.gsaa60, 2),
+      form.gsaa60Delta == null ? '—'
+        : (form.gsaa60Delta > 0 ? '▲ ' : '▼ ') + Math.abs(form.gsaa60Delta).toFixed(2),
+      gsaaCls, 'prior ' + (form.gsaa60Base == null ? '—' : signed(form.gsaa60Base, 2))),
+    metric('Shots faced (L4)', form.saWindow,
+      form.toiWindow ? Math.round(form.toiWindow) + ' min' : '—', 'flat', 'in the window'),
+  ].join('');
+
+  const games = form.recent.slice().reverse().map((g) => {
+    const result = resultLabel(g);
+    return `<tr>
+      <td>${g.date}</td>
+      <td>${g.opp || '—'}</td>
+      <td>${g.home ? 'Home' : 'Away'}</td>
+      <td>${result}</td>
+      <td>${num(g.sa)}</td>
+      <td>${num(g.ga)}</td>
+      <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
+      <td>${svp(g.sv)}</td>
+    </tr>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="form-grid">${grid}</div>
+    <div class="table-scroll">
+      <table id="formGames">
+        <thead><tr><th>Date</th><th>Opp</th><th>Home/Away</th><th>Result</th><th>SA</th><th>GA</th><th>xGA</th><th>SV%</th></tr></thead>
+        <tbody>${games}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- render everything ---------- */
+async function render() {
+  const token = ++renderToken;
+  const id = state.goalieId;
+
+  renderWho();
+  renderForm(goalieMeta().form);
+  $('tiles').innerHTML = '<div class="empty">Loading…</div>';
+  $('consistencyBody').innerHTML = '<div class="empty">Loading…</div>';
+  $('workloadBody').innerHTML = '<div class="empty">Loading…</div>';
+  $('shotmap').innerHTML = '<div class="empty">Loading…</div>';
+
+  const goalie = await loadGoalie(id);
+  if (token !== renderToken) return; // selection changed while loading
+
+  const season = goalie ? (goalie.seasons[state.season] || null) : null;
+  const games = season ? season.games : [];
+
+  renderTiles(games);
+  renderSplits(games);
+  renderRest(games);
+  renderOvertime(games);
+  renderConsistency(games);
+  renderWorkload(games, season ? season.shots : []);
+  renderTable(games);
+  renderShots(season);
+}
+
+/* ---------- events ---------- */
+$('goalie').addEventListener('change', (e) => {
+  if (!e.target.value) return; // ignore an empty selection
+  state.goalieId = e.target.value;
+  render();
+});
+
+$('season').addEventListener('change', (e) => {
+  state.season = e.target.value;
+  render();
+});
+
+document.querySelectorAll('#shotRange button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    shotRange = btn.dataset.range;
+    document.querySelectorAll('#shotRange button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderShots(seasonData());
+  });
+});
+
+document.querySelectorAll('#shotFilter button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    shotMode = btn.dataset.mode;
+    document.querySelectorAll('#shotFilter button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderShots(seasonData());
+  });
+});
+
+document.querySelectorAll('#games thead th').forEach((th) => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (state.sortKey === key) state.sortDir *= -1;
+    else { state.sortKey = key; state.sortDir = -1; }
+    const season = seasonData();
+    if (season) renderTable(season.games);
+  });
+});
+
+fillSelectors();
+render();
+</script>
+</body>
+</html>

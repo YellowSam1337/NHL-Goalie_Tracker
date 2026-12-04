@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL Goalie Tracker — League Form Board</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NHL <span>Goalie</span> Tracker</h1>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html">Power Rankings</a>
+    <a href="board.html" class="active">League Form Board</a>
+    <a href="goalies.html">Goalie Stats</a>
+  </nav>
+
+  <div class="card" style="margin-top:18px">
+    <h2>League form board <span id="formBoardSub" style="color:var(--muted);font-weight:400"></span></h2>
+    <div class="table-scroll scroll-box board-scroll">
+      <table id="formTable">
+        <thead>
+          <tr>
+            <th>Goalie</th>
+            <th>Team</th>
+            <th data-fkey="gp">GP</th>
+            <th data-fkey="sv">L4 SV%</th>
+            <th data-fkey="svBase">Prior SV%</th>
+            <th data-fkey="svDelta">Δ SV%</th>
+            <th data-fkey="gaa">L4 GAA</th>
+            <th data-fkey="gaaDelta">Δ GAA</th>
+            <th data-fkey="hdDelta">Δ HD%</th>
+            <th data-fkey="saWindow">SA (L4)</th>
+            <th data-fkey="gsaa60">GSAA/60</th>
+            <th data-fkey="qs" title="Share of his starts with GSAA above zero (season-long, starts of 20+ min).">QS%</th>
+            <th data-fkey="vol" title="Spread of per-game GSAA across his starts. Lower is steadier: under 1.20 steady, 1.20–1.70 typical, over 1.70 high variance.">Vol</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sub" id="formBoardNote">Click a row to open that goalie. "L4" = his last 4 games; the prior baseline
+      excludes them. Small samples — a 4-game window sheds light on most recent form
+      to cut down the noise of a full season.</div>
+  </div>
+
+  <footer>
+    Data: NHL public API, 2026–27 regular season. Refresh with
+    <code>run-pipeline.bat</code>. Not affiliated with the NHL.
+  </footer>
+</div>
+
+<script src="data/index.js"></script>
+<script>
+/* ==================================================================
+   League form board -- 2026-27 season
+   Loads data/index.js -> window.GOALIE_INDEX
+   The plain-language streak read lives on goalies.html, not here; this
+   page is the sortable detail table. The ranked list is index.html.
+================================================================== */
+const INDEX = window.GOALIE_INDEX;
+
+if (!INDEX || !INDEX.goalies || !INDEX.goalies.length) {
+  document.querySelector('.wrap').innerHTML =
+    '<div class="error"><strong>No data yet.</strong><br><br>' +
+    'Double-click <code>run-pipeline.bat</code> in this folder, wait for it to finish, ' +
+    'then refresh this page.</div>';
+  throw new Error('no data');
+}
+
+const $ = (id) => document.getElementById(id);
+const svp = (n) => (n == null || isNaN(n)) ? '—' : n.toFixed(3);
+const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+));
+
+$('stamp').textContent = 'Data updated ' + INDEX.generatedAt;
+
+const formState = { key: 'svDelta', dir: -1 };
+
+function formSortVal(g, key) {
+  if (key === 'gp') return g.gp;
+  if (key === 'qs') return g.cons ? g.cons.qs : null;
+  if (key === 'vol') return g.cons ? g.cons.sd : null;
+  const f = g.form || {};
+  if (key === 'gaaDelta') {
+    if (f.gaa == null || f.gaaBase == null) return null;
+    return f.gaa - f.gaaBase;
+  }
+  const v = f[key];
+  return v == null ? null : v;
+}
+
+function formBoardRows() {
+  const rows = INDEX.goalies.filter((g) => g.form && g.form.svDelta != null);
+
+  const key = formState.key, dir = formState.dir;
+  return rows.slice().sort((a, b) => {
+    const av = formSortVal(a, key), bv = formSortVal(b, key);
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (av === bv) return 0;
+    return av < bv ? -dir : dir;
+  });
+}
+
+function renderFormBoard() {
+  const rows = formBoardRows();
+  $('formBoardSub').textContent = `(${rows.length} goalie${rows.length === 1 ? '' : 's'})`;
+
+  const pool = INDEX.goalies.filter((g) => g.form && g.form.svDelta != null).length;
+  const excluded = INDEX.goalies.length - pool;
+  $('formBoardNote').innerHTML = 'Click a row to open that goalie. "L4" = his last 4 games; the baseline '
+    + 'is his past games. GSAA/60 = goals saved above expected per 60 minutes in those games. '
+    + 'Δ HD% is the change in save % on high-danger shots from inside 10 ft. '
+    + 'QS% is the share of his starts with GSAA above zero — he stopped more than an average goalie '
+    + 'would have on those shots. QS% and Volatility are season-long, over starts of 20+ minutes; '
+    + 'click "Volatility" to rank the league from steadiest to most volatile. '
+    + (excluded
+      ? `${excluded} goalie${excluded === 1 ? ' has' : 's have'} fewer than 7 appearances and ${excluded === 1 ? 'is' : 'are'} not shown. `
+      : '')
+    + 'For the league ordered by one quality-and-consistency score, see Power Rankings. '
+    + 'Small samples — a 4-game window sheds light on most recent form to cut down the noise of a full season.';
+
+  const signedPct = (d) => d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(3);
+  const signedNum = (d) => d == null ? '—' : (d > 0 ? '+' : '') + d.toFixed(2);
+  const toneOf = (d, invert) => d == null || d === 0 ? 'flat'
+    : (invert ? d < 0 : d > 0) ? 'up' : 'down';
+
+  const body = rows.map((g) => {
+    const f = g.form;
+    const cons = g.cons;
+    const gaaDelta = (f.gaa != null && f.gaaBase != null) ? f.gaa - f.gaaBase : null;
+    return `<tr data-gid="${g.id}">
+      <td>${escapeHtml(g.name)}</td>
+      <td>${g.team || '—'}</td>
+      <td>${g.gp}</td>
+      <td>${svp(f.sv)}</td>
+      <td>${svp(f.svBase)}</td>
+      <td class="${toneOf(f.svDelta)}">${signedPct(f.svDelta)}</td>
+      <td>${f.gaa == null ? '—' : f.gaa.toFixed(2)}</td>
+      <td class="${toneOf(gaaDelta, true)}">${signedNum(gaaDelta)}</td>
+      <td class="${toneOf(f.hdDelta)}">${signedPct(f.hdDelta)}</td>
+      <td>${f.saWindow}</td>
+      <td class="${toneOf(f.gsaa60)}">${f.gsaa60 == null ? '—' : signedNum(f.gsaa60)}</td>
+      <td class="${cons ? (cons.qs >= 0.60 ? 'up' : cons.qs <= 0.40 ? 'down' : 'flat') : 'flat'}">${cons ? Math.round(cons.qs * 100) + '%' : '—'}</td>
+      <td class="${cons ? (cons.sd < 1.2 ? 'up' : cons.sd <= 1.7 ? 'flat' : 'warn') : 'flat'}">${cons ? cons.sd.toFixed(2) : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  document.querySelector('#formTable tbody').innerHTML = body
+    || '<tr><td colspan="13" class="empty">No goalies qualify yet.</td></tr>';
+
+  document.querySelectorAll('#formTable thead th').forEach((th) => {
+    th.classList.toggle('sorted', th.dataset.fkey === formState.key);
+  });
+}
+
+document.querySelectorAll('#formTable thead th[data-fkey]').forEach((th) => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.fkey;
+    if (formState.key === key) formState.dir *= -1;
+    // Volatility is a "lower is better" number, so start steadiest-first.
+    else { formState.key = key; formState.dir = key === 'vol' ? 1 : -1; }
+    renderFormBoard();
+  });
+});
+
+document.querySelector('#formTable tbody').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-gid]');
+  if (!tr) return;
+  window.location.href = 'goalies.html?goalie=' + encodeURIComponent(tr.dataset.gid);
+});
+
+renderFormBoard();
+</script>
+</body>
+</html>

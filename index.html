@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL Goalie Tracker — Power Rankings</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NHL <span>Goalie</span> Tracker</h1>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html" class="active">Power Rankings</a>
+    <a href="board.html">League Form Board</a>
+    <a href="goalies.html">Goalie Stats</a>
+  </nav>
+
+  <div class="card rank-intro" style="margin-top:18px">
+    <h2>How the rankings work</h2>
+    <p class="rank-lede">Every qualifying goalie gets one score. It starts with how many
+      goals he saves above expected, then gives a little back for games that swing
+      wildly and for a short sample. A steady goalie keeps more of his number than a
+      streaky one with the same average.</p>
+    <div class="rank-factors">
+      <div class="rank-factor">
+        <div class="k">Quality</div>
+        <div class="v">Goals saved above expected per 60 minutes.</div>
+      </div>
+      <div class="rank-factor">
+        <div class="k">Consistency</div>
+        <div class="v">How much his games swing from night to night.</div>
+      </div>
+      <div class="rank-factor">
+        <div class="k">Workload</div>
+        <div class="v">How many starts the number is built on.</div>
+      </div>
+    </div>
+    <p class="sub">Ties are broken by quality starts (QS%) — the share of his starts
+      with GSAA above zero. A score below zero is normal: below average, uncertain,
+      or both. Only goalies with at least 8 starts of 20+ minutes qualify.</p>
+  </div>
+
+  <div class="card">
+    <div class="rank-head">
+      <h2>Power rankings <span id="rankSub" style="color:var(--muted);font-weight:400"></span></h2>
+      <div class="seg" id="rankView">
+        <button data-view="recent" class="active">Last 8 Starts</button>
+        <button data-view="season">Full Season</button>
+      </div>
+    </div>
+    <div class="table-scroll scroll-box rank-scroll">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sub" id="rankNote">Click a row to open that goalie.</div>
+  </div>
+
+  <footer>
+    Data: NHL public API, 2026–27 regular season. Refresh with
+    <code>run-pipeline.bat</code>. Not affiliated with the NHL.
+  </footer>
+</div>
+
+<script src="data/index.js"></script>
+<script>
+/* ==================================================================
+   Power rankings -- 2026-27 season
+   Loads data/index.js -> window.GOALIE_INDEX
+
+   Score = GSAA/60 - one standard error, computed in pipeline/export.py.
+   This page shows the result only; the inputs are explained up top.
+================================================================= */
+const INDEX = window.GOALIE_INDEX;
+
+if (!INDEX || !INDEX.goalies || !INDEX.goalies.length) {
+  document.querySelector('.wrap').innerHTML =
+    '<div class="error"><strong>No data yet.</strong><br><br>' +
+    'Double-click <code>run-pipeline.bat</code> in this folder, wait for it to finish, ' +
+    'then refresh this page.</div>';
+  throw new Error('no data');
+}
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+));
+
+$('stamp').textContent = 'Data updated ' + INDEX.generatedAt;
+
+const pool = INDEX.goalies.filter((g) => g.rank && g.rank.season && g.rank.recent);
+
+function orderBy(key) {
+  return pool.slice().sort((a, b) => {
+    // Compare the score as displayed (2 decimals) so a visible tie is broken
+    // by QS%, not by a digit nobody can see.
+    const av = Math.round(a.rank[key].score * 100) / 100;
+    const bv = Math.round(b.rank[key].score * 100) / 100;
+    if (av !== bv) return bv - av;
+    const q = b.rank[key].qs - a.rank[key].qs;
+    if (Math.abs(q) > 1e-9) return q;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+const seasonOrder = orderBy('season');
+const recentOrder = orderBy('recent');
+const state = { view: 'recent' };
+
+const signed = (n) => (n > 0 ? '+' : '') + n.toFixed(2);
+const tone = (n) => Math.abs(n) < 0.005 ? 'flat' : n > 0 ? 'up' : 'down';
+
+function render() {
+  const recent = state.view === 'recent';
+  const order = recent ? recentOrder : seasonOrder;
+
+  $('rankSub').textContent = `(${order.length} goalies)`;
+
+  document.querySelector('#rankTable thead').innerHTML = `<tr>
+    <th>#</th>
+    <th>Goalie</th>
+    ${recent ? '' : '<th>Starts</th>'}
+    <th>Score</th>
+  </tr>`;
+
+  $('rankNote').innerHTML = recent
+    ? 'His last 8 starts of 20+ minutes. Click a row to open that goalie.'
+    : 'Every start of 20+ minutes. Click a row to open that goalie.';
+
+  const rows = order.map((g, i) => {
+    const b = g.rank[state.view];
+    return `<tr data-gid="${g.id}">
+      <td class="rank-num${i < 3 ? ' top' : ''}">${i + 1}</td>
+      <td class="rank-goalie">${escapeHtml(g.name)}<span class="team-sub">${g.team || '—'}</span></td>
+      ${recent ? '' : `<td>${b.n}</td>`}
+      <td class="score-cell ${tone(b.score)}">${signed(b.score)}</td>
+    </tr>`;
+  }).join('');
+
+  document.querySelector('#rankTable tbody').innerHTML = rows
+    || `<tr><td colspan="${recent ? 3 : 4}" class="empty">No goalies qualify yet.</td></tr>`;
+}
+
+document.querySelectorAll('#rankView button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.view = btn.dataset.view;
+    document.querySelectorAll('#rankView button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+});
+
+document.querySelector('#rankTable tbody').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-gid]');
+  if (!tr) return;
+  window.location.href = 'goalies.html?goalie=' + encodeURIComponent(tr.dataset.gid);
+});
+
+render();
+</script>
+</body>
+</html>
