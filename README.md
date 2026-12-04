@@ -10,7 +10,7 @@ who has played a regular-season game in 2026–27**.
 
 1. **View the site:** double-click `index.html` (or the desktop shortcut). It opens
    on **Power Rankings**; the nav bar switches to the **League Form Board** and
-   **Goalie Stats**.
+   **Individual Goalie Stats**.
 2. **Update the data:** double-click `run-pipeline.bat`.
    It downloads any games it hasn't seen yet, rebuilds the database, and
    rewrites the files the site reads. Cached downloads make re-runs fast.
@@ -29,7 +29,7 @@ who has played a regular-season game in 2026–27**.
 |---|---|
 | `index.html` | The power rankings page (full season / last 8 starts). The landing page. |
 | `board.html` | The league form board page (sortable detail table). |
-| `goalies.html` | The goalie stats page (tiles, shot maps, game logs). |
+| `goalies.html` | The individual goalie stats page (tiles, shot maps, game logs). |
 | `assets/styles.css` | Shared styles for the pages. |
 | `data/index.js` | Manifest: every goalie, plus when data was last built. Generated. |
 | `data/goalie-<id>.js` | One goalie's games + shots. Generated. |
