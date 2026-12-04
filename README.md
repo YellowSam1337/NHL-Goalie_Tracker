@@ -3,6 +3,9 @@
 A local website with game-by-game and shot-level stats for **every NHL goalie
 who has played a regular-season game in 2026–27**.
 
+**Live site:** https://yellowsam1337.github.io/NHL-Goalie_Tracker/
+**Source:** https://github.com/YellowSam1337/NHL-Goalie_Tracker
+
 ## How to use it
 
 1. **View the site:** double-click `index.html` (or the desktop shortcut). It opens
@@ -15,6 +18,10 @@ who has played a regular-season game in 2026–27**.
    It audits the database and the exported files against the official box
    scores and prints a PASS / WARN / FAIL report. Nothing to trust — just run
    it and read the result.
+4. **Publish it:** double-click `publish.bat`.
+   It runs the rebuild and the audit, then commits and pushes the result to
+   GitHub. The live site rebuilds itself about a minute later. It stops
+   without publishing if the audit fails.
 
 ## The files
 
@@ -29,6 +36,7 @@ who has played a regular-season game in 2026–27**.
 | `data/goalie.db` | SQLite database with every game, appearance, and shot. Generated. |
 | `run-pipeline.bat` | **The main one.** Rebuilds everything. |
 | `check-data.bat` | Audits the data and reports anything that looks wrong. |
+| `publish.bat` | Rebuilds, audits, commits, and pushes — the one-click update for the live site. |
 | `pipeline/nhl.py` | Talks to the NHL API and caches responses. |
 | `pipeline/collect.py` | Downloads the whole league into the database. |
 | `pipeline/export.py` | Writes the per-goalie files the site loads. |
