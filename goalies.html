@@ -636,7 +636,7 @@ function renderTable(games) {
       <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
       <td>${svp(g.sv)}</td>
       <td>${g.toi ? Math.round(g.toi) : '—'}</td>
-      <td>${g.pulled ? '<span class="tag L">P</span>' : ''}</td>
+      <td>${g.pulled ? 'Yes' : ''}</td>
     </tr>`;
   }).join('');
 
