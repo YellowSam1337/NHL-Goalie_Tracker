@@ -27,7 +27,7 @@ who has played a regular-season game in 2026–27**.
 
 | File / folder | Purpose |
 |---|---|
-| `index.html` | The power rankings page (last 8 starts / full season). The landing page. |
+| `index.html` | The power rankings page (full season / last 8 starts). The landing page. |
 | `board.html` | The league form board page (sortable detail table). |
 | `goalies.html` | The goalie stats page (tiles, shot maps, game logs). |
 | `assets/styles.css` | Shared styles for the pages. |

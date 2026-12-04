@@ -48,8 +48,8 @@
     <div class="rank-head">
       <h2>Power rankings <span id="rankSub" style="color:var(--muted);font-weight:400"></span></h2>
       <div class="seg" id="rankView">
-        <button data-view="recent" class="active">Last 8 Starts</button>
-        <button data-view="season">Full Season</button>
+        <button data-view="season" class="active">Full Season</button>
+        <button data-view="recent">Last 8 Starts</button>
       </div>
     </div>
     <div class="table-scroll scroll-box rank-scroll">
@@ -110,7 +110,7 @@ function orderBy(key) {
 
 const seasonOrder = orderBy('season');
 const recentOrder = orderBy('recent');
-const state = { view: 'recent' };
+const state = { view: 'season' };
 
 const signed = (n) => (n > 0 ? '+' : '') + n.toFixed(2);
 const tone = (n) => Math.abs(n) < 0.005 ? 'flat' : n > 0 ? 'up' : 'down';
