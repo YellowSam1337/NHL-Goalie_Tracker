@@ -663,9 +663,10 @@ function rinkMarkup(shots) {
     const outcome = isGoal ? 'GOAL' : s.result === 'save' ? 'saved' : 'missed';
     const tip = `${s.date} P${s.period} ${s.time} vs ${s.opp} — ${s.shooter || '?'} `
       + `(${s.type}, ${s.distance} ft${s.rebound ? ', rebound' : ''}, ${s.strength}) ${outcome}`;
-    // Goals are hollow rings so they do not blend into the faceoff dots.
+    // Goals are red rings with a black centre so they stand out from both the
+    // white rink and the faceoff dots.
     const paint = isGoal
-      ? `fill="none" stroke="${SHOT_COLORS.goal}" stroke-width="0.3"`
+      ? `fill="#000000" stroke="${SHOT_COLORS.goal}" stroke-width="0.3"`
       : `fill="${SHOT_COLORS[s.result]}"`;
     // The map is a half rink. A shot from beyond centre ice sits on the
     // centre line; its tooltip still shows the true distance.
