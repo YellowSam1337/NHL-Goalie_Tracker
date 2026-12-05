@@ -41,7 +41,7 @@ FORM_MIN_PRIOR = 3   # need at least this many earlier games for a baseline
 CONS_MIN_STARTS = 5  # starts needed before a consistency reading is shown
 RANK_MONTH_DAYS = 30         # rolling window for the recent power ranking
 RANK_MONTH_MIN_STARTS = 6    # starts needed inside that window to qualify
-RANK_MIN_STARTS = 8          # starts needed to appear in either ranking
+RANK_MIN_STARTS = 10         # starts needed to appear in either ranking
 
 
 def _pooled_sv(games):
@@ -220,7 +220,7 @@ def compute_rank(games, month_cutoff):
     """
     Season and last-30-days power readings.
 
-    The season list needs 8 starts. The rolling 30-day list needs 6 starts
+    The season list needs 10 starts. The rolling 30-day list needs 6 starts
     inside the window, which keeps a hot backup with a couple of good nights
     from topping a recency board.
     """

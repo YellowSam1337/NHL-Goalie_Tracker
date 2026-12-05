@@ -146,7 +146,7 @@ using one number:
   weights; the arithmetic does it.
 - **QS%** is not shown; it only breaks ties. It correlates about 0.84 with
   GSAA/60, so weighting it too would count the same signal twice.
-- An appearance needs **8 starts of 20+ minutes** to qualify. The 30-day board
+- An appearance needs **10 starts of 20+ minutes** to qualify. The 30-day board
   is a rolling window ending on the latest game in the data, and needs **6
   starts inside that window**, so a backup with a couple of hot nights cannot
   top a recency board. The season list uses every start.
