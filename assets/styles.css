@@ -1,19 +1,19 @@
 
   :root {
-    --bg: #1a1f26;
-    --card: #232a33;
-    --card-2: #2b333d;
-    --line: #3a434f;
-    --text: #f4f7fb;
-    --muted: #9fabb8;
-    --accent: #4ade80;
-    --accent-2: #cbd5e1;
-    --bad: #f87171;
+    --bg: #d5cfc3;
+    --card: #e8e3d9;
+    --card-2: #ddd8cc;
+    --line: #bab3a5;
+    --text: #1d1a15;
+    --muted: #474138;
+    --accent: #166534;
+    --accent-2: #26221c;
+    --bad: #a92c24;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(1200px 600px at 50% -10%, #262d37 0%, var(--bg) 55%);
+    background: radial-gradient(1200px 600px at 50% -10%, #ddd7cb 0%, var(--bg) 55%);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
@@ -72,16 +72,16 @@
   thead th:first-child, thead th:nth-child(2), thead th:nth-child(3) { text-align: left; }
   thead th:hover { color: var(--text); }
   thead th.sorted { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-  tbody td { padding: 8px 10px; text-align: right; border-bottom: 1px solid rgba(58,67,79,0.5); font-variant-numeric: tabular-nums; }
+  tbody td { padding: 8px 10px; text-align: right; border-bottom: 1px solid rgba(186,179,165,0.5); font-variant-numeric: tabular-nums; }
   tbody td:first-child, tbody td:nth-child(2), tbody td:nth-child(3) { text-align: left; }
-  tbody tr:hover { background: rgba(203,213,225,0.04); }
+  tbody tr:hover { background: rgba(38,34,28,0.045); }
   .tag { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-  .tag.W { background: rgba(74,222,128,0.15); color: var(--accent); }
-  .tag.L { background: rgba(248,113,113,0.15); color: var(--bad); }
-  .tag.O { background: rgba(250,204,21,0.15); color: #facc15; }
-  .tag.OT { background: rgba(250,204,21,0.15); color: #facc15; }
-  .tag.SO { background: rgba(56,189,248,0.15); color: #38bdf8; }
-  .tag.R { background: rgba(159,171,184,0.15); color: var(--muted); }
+  .tag.W { background: rgba(22,101,52,0.12); color: var(--accent); }
+  .tag.L { background: rgba(169,44,36,0.12); color: var(--bad); }
+  .tag.O { background: rgba(127,83,0,0.14); color: #7f5300; }
+  .tag.OT { background: rgba(127,83,0,0.14); color: #7f5300; }
+  .tag.SO { background: rgba(3,105,161,0.12); color: #0369a1; }
+  .tag.R { background: rgba(71,65,56,0.12); color: var(--muted); }
   .table-scroll { overflow-x: auto; }
   /* The goals list can run long; keep it to a fixed-height box with a sticky
      header so it never dominates the page. */
@@ -89,18 +89,18 @@
   .scroll-box::-webkit-scrollbar { width: 10px; }
   .scroll-box::-webkit-scrollbar-track { background: var(--card-2); border-radius: 5px; }
   .scroll-box::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
-  .scroll-box::-webkit-scrollbar-thumb:hover { background: #55606d; }
+  .scroll-box::-webkit-scrollbar-thumb:hover { background: #8f8778; }
   .scroll-box thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
 
   /* shot map */
   .shot-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .seg { display: inline-flex; background: var(--card-2); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   .seg button { background: transparent; color: var(--muted); border: 0; padding: 7px 12px; font-size: 12.5px; cursor: pointer; }
-  .seg button.active { background: var(--accent-2); color: #14171a; font-weight: 700; }
+  .seg button.active { background: var(--accent-2); color: #f7f3ea; font-weight: 700; }
   .seg-group { display: flex; gap: 8px; flex-wrap: wrap; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text); }
   .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-  .dot.save { background: #38bdf8; } .dot.goal { background: #000; border: 2px solid #ef4444; } .dot.miss { background: #64748b; }
+  .dot.save { background: #0284c7; } .dot.goal { background: #000; border: 2px solid #dc2626; } .dot.miss { background: #64748b; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
   #danger table, #situation table, #goalList { font-size: 13px; }
@@ -115,7 +115,7 @@
   #goalList td, #goalList th { padding: 6px 8px; }
   #goalList th:nth-child(1), #goalList th:nth-child(2), #goalList th:nth-child(5),
   #goalList td:nth-child(1), #goalList td:nth-child(2), #goalList td:nth-child(5) { text-align: left; }
-  .rink-wrap { background: #f8fafc; border-radius: 10px; padding: 6px; }
+  .rink-wrap { background: #f7f4ee; border-radius: 10px; padding: 6px; }
   .sub { font-size: 12px; color: var(--text); margin-top: 8px; }
 
   /* recent form */
@@ -142,9 +142,9 @@
   #formTable td:first-child, #formTable th:first-child { white-space: nowrap; }
 
   footer { margin-top: 26px; font-size: 12px; color: var(--muted); line-height: 1.6; }
-  .error { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); color: #fecaca;
+  .error { background: rgba(169,44,36,0.08); border: 1px solid rgba(169,44,36,0.32); color: #7d1f1a;
     padding: 16px; border-radius: 12px; font-size: 14px; line-height: 1.7; }
-  code { background: #1b2028; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+  code { background: #ded8cc; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
 
   /* top navigation */
   .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 4px; }
@@ -154,7 +154,7 @@
     background: var(--card); transition: color .15s, border-color .15s;
   }
   .nav a:hover { color: var(--text); border-color: var(--accent-2); }
-  .nav a.active { color: #14171a; background: var(--accent-2); border-color: var(--accent-2); }
+  .nav a.active { color: #f7f3ea; background: var(--accent-2); border-color: var(--accent-2); }
 
   /* power rankings */
   .rank-lede {
@@ -190,4 +190,4 @@
   .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
   /* Keep values aligned when a label wraps to two lines. */
   #workloadBody .form-metric .k { min-height: 2.7em; }
-  .warn { color: #facc15; }
+  .warn { color: #7f5300; }
