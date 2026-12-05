@@ -6,6 +6,9 @@
     --line: #3a434f;
     --text: #f4f7fb;
     --muted: #9fabb8;
+    /* Brighter secondary text for small labels inside tiles, where the muted
+       grey gets too faint to read at 11px. */
+    --muted-2: #c8d2de;
     --accent: #4ade80;
     --accent-2: #cbd5e1;
     --bad: #f87171;
@@ -47,11 +50,11 @@
     background: linear-gradient(180deg, var(--card-2), var(--card));
     border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
   }
-  .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted-2); }
   .tile .v { font-size: 22px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .tile .v.good { color: var(--accent); }
   .tile .v.bad { color: var(--bad); }
-  .tile .sub2 { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tile .sub2 { font-size: 11px; color: var(--muted-2); margin-top: 2px; }
 
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
@@ -121,10 +124,10 @@
   /* recent form */
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .form-metric { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .form-metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .form-metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted-2); }
   .form-metric .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
   .form-metric .d { font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .form-metric .base { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .form-metric .base { font-size: 11px; color: var(--muted-2); margin-top: 2px; }
   .up { color: var(--accent); } .down { color: var(--bad); } .flat { color: var(--muted); }
   #formGames { font-size: 13px; margin-top: 14px; }
   #formGames td, #formGames th { padding: 6px 8px; }
