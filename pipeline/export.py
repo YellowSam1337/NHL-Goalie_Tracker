@@ -13,7 +13,7 @@ import json
 import os
 import sqlite3
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nhl import player_landing  # noqa: E402
@@ -39,8 +39,9 @@ def write_js(path, content):
 FORM_WINDOW = 4      # games in the "recent" window
 FORM_MIN_PRIOR = 3   # need at least this many earlier games for a baseline
 CONS_MIN_STARTS = 5  # starts needed before a consistency reading is shown
-RANK_RECENT_STARTS = 8   # starts in the power-ranking "recent form" window
-RANK_MIN_STARTS = 8      # starts needed to appear in either ranking
+RANK_MONTH_DAYS = 30         # rolling window for the recent power ranking
+RANK_MONTH_MIN_STARTS = 6    # starts needed inside that window to qualify
+RANK_MIN_STARTS = 8          # starts needed to appear in either ranking
 
 
 def _pooled_sv(games):
@@ -173,7 +174,7 @@ def compute_consistency(games):
     }
 
 
-def _rank_block(starts):
+def _rank_block(starts, min_starts=RANK_MIN_STARTS):
     """
     One power-ranking reading from a set of starts.
 
@@ -183,7 +184,7 @@ def _rank_block(starts):
     without any hand-picked weights. Returns None with too few starts.
     """
     n = len(starts)
-    if n < RANK_MIN_STARTS:
+    if n < min_starts:
         return None
 
     vals = [(g.get("xga") or 0.0) - (g.get("ga") or 0) for g in starts]
@@ -215,17 +216,24 @@ def _rank_block(starts):
     }
 
 
-def compute_rank(games):
-    """Season and recent-form power readings. Both need 8 starts."""
+def compute_rank(games, month_cutoff):
+    """
+    Season and last-30-days power readings.
+
+    The season list needs 8 starts. The rolling 30-day list needs 6 starts
+    inside the window, which keeps a hot backup with a couple of good nights
+    from topping a recency board.
+    """
     starts = [
         g for g in games
         if g.get("started") and g.get("xga") is not None and (g.get("toi") or 0) >= 20
     ]
     if len(starts) < RANK_MIN_STARTS:
         return None
+    month_starts = [g for g in starts if (g.get("date") or "") >= month_cutoff]
     return {
         "season": _rank_block(starts),
-        "recent": _rank_block(starts[-RANK_RECENT_STARTS:]),
+        "month": _rank_block(month_starts, RANK_MONTH_MIN_STARTS),
     }
 
 
@@ -236,6 +244,14 @@ def main():
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+
+    # The rolling window ends on the most recent game in the data, so the
+    # board does not drift just because nobody rebuilt on a given day.
+    latest_date = conn.execute(
+        "SELECT MAX(game_date) FROM goalie_games").fetchone()[0]
+    month_cutoff = (
+        date.fromisoformat(latest_date) - timedelta(days=RANK_MONTH_DAYS - 1)
+    ).isoformat()
 
     print("Training expected-goals model...")
     xg_model = xg.train_from_db(conn)
@@ -389,7 +405,7 @@ def main():
 
         form = compute_form(last_games, last_shots)
         cons = compute_consistency(last_games)
-        rank = compute_rank(last_games)
+        rank = compute_rank(last_games, month_cutoff)
 
         payload = {
             "id": gid,
@@ -444,6 +460,12 @@ def main():
     meta = {
         "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "seasons": list(SEASON_LABELS.values()),
+        "monthWindow": {
+            "start": month_cutoff,
+            "end": latest_date,
+            "days": RANK_MONTH_DAYS,
+            "minStarts": RANK_MONTH_MIN_STARTS,
+        },
         "goalies": index,
     }
     write_js(

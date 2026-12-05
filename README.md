@@ -27,7 +27,7 @@ who has played a regular-season game in 2026–27**.
 
 | File / folder | Purpose |
 |---|---|
-| `index.html` | The power rankings page (full season / last 8 starts). The landing page. |
+| `index.html` | The power rankings page (full season / last 30 days). The landing page. |
 | `board.html` | The league form board page (sortable detail table). |
 | `goalies.html` | The individual goalie stats page (tiles, shot maps, game logs). |
 | `assets/styles.css` | Shared styles for the pages. |
@@ -69,11 +69,11 @@ re-download.
   columns to rank the league by steadiness. The table sits in a fixed-height
   scroll box with a pinned header, so the page stays short. Click a row to open
   that goalie on the stats page.
-- **Power rankings** (its own page) — the league ordered twice, by his last 8
-  starts and by the full season, using **GSAA/60 minus one error bar** so wild
-  form and small samples give part of their number back. The page explains the
-  three inputs at the top and keeps the table lean: rank, goalie, starts (season
-  view), and the score. No hand-picked weights.
+- **Power rankings** (its own page) — the league ordered twice, by the **last
+  30 days** and by the **full season**, using **GSAA/60 minus one error bar** so
+  wild form and small samples give part of their number back. The page explains
+  the three inputs at the top and keeps the table lean: rank, goalie, starts, and
+  the score. No hand-picked weights.
 - **Shot map** — every attempt against the goalie on a half rink. Hover a dot
   for shooter, shot type, distance, strength, and outcome. A **Full season /
   Last 4 games** toggle narrows the map and the tables below it.
@@ -132,8 +132,8 @@ Shootouts are excluded from GSAA, and relief appearances are left out.
 
 ## Power rankings
 
-`index.html` orders the league twice — **last 8 starts** and **full season**
-— using one number:
+`index.html` orders the league twice — **last 30 days** and **full season** —
+using one number:
 
 **Score = GSAA/60 − one error bar**
 
@@ -146,17 +146,20 @@ Shootouts are excluded from GSAA, and relief appearances are left out.
   weights; the arithmetic does it.
 - **QS%** is not shown; it only breaks ties. It correlates about 0.84 with
   GSAA/60, so weighting it too would count the same signal twice.
-- An appearance needs **8 starts of 20+ minutes** to qualify. Recent form uses
-  his last 8 starts; the season list uses every start.
+- An appearance needs **8 starts of 20+ minutes** to qualify. The 30-day board
+  is a rolling window ending on the latest game in the data, and needs **6
+  starts inside that window**, so a backup with a couple of hot nights cannot
+  top a recency board. The season list uses every start.
 - The page itself stays lean: the three inputs are explained at the top, and the
-  table shows only rank, goalie, starts (season view), and the score.
+  table shows only rank, goalie, starts, and the score.
 - **Negative scores are normal.** They mean below average and/or uncertain, not
   "bad".
 
-Example (early December 2026): Oettinger had one of the best raw recent GSAA/60
-figures (+0.91), but his games swing 1.83 goals, so his error bar is ±0.67 and
-he ranks 9th. Vasilevskiy's +0.62 with a ±0.19 error bar ranks 3rd. That is the
-point of the adjustment.
+Example (early December 2026, season board): Tarasov's raw +0.91 is the best in
+the league, but his games swing enough for a ±0.44 error bar, so he scores 0.47.
+Hellebuyck's +0.59 comes with a ±0.24 error bar and scores 0.35 — closer than
+the raw rates suggest, because Tarasov's number is built on less certain ground.
+That is the point of the adjustment.
 
 ## Workload
 
