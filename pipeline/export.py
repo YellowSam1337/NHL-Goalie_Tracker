@@ -10,6 +10,7 @@ keeps the page fast even with 100+ goalies.
 """
 
 import json
+import math
 import os
 import sqlite3
 import sys
@@ -41,7 +42,7 @@ FORM_MIN_PRIOR = 3   # need at least this many earlier games for a baseline
 CONS_MIN_STARTS = 5  # starts needed before a consistency reading is shown
 RANK_MONTH_DAYS = 30         # rolling window for the recent power ranking
 RANK_MONTH_MIN_STARTS = 6    # starts needed inside that window to qualify
-RANK_MIN_STARTS = 10         # starts needed to appear in either ranking
+RANK_SEASON_SHARE = 0.35     # share of his team's games needed as starts
 
 
 def _pooled_sv(games):
@@ -174,7 +175,7 @@ def compute_consistency(games):
     }
 
 
-def _rank_block(starts, min_starts=RANK_MIN_STARTS):
+def _rank_block(starts, min_starts):
     """
     One power-ranking reading from a set of starts.
 
@@ -216,25 +217,25 @@ def _rank_block(starts, min_starts=RANK_MIN_STARTS):
     }
 
 
-def compute_rank(games, month_cutoff):
+def compute_rank(games, month_cutoff, season_min):
     """
     Season and last-30-days power readings.
 
-    The season list needs 10 starts. The rolling 30-day list needs 6 starts
-    inside the window, which keeps a hot backup with a couple of good nights
-    from topping a recency board.
+    The season list needs RANK_SEASON_SHARE of his team's games as starts, so
+    the bar rises by itself as the schedule fills in. The 30-day list stands on
+    its own: 6 starts inside the window, even for a goalie who has not played
+    enough of the season to make the season board.
     """
     starts = [
         g for g in games
         if g.get("started") and g.get("xga") is not None and (g.get("toi") or 0) >= 20
     ]
-    if len(starts) < RANK_MIN_STARTS:
-        return None
     month_starts = [g for g in starts if (g.get("date") or "") >= month_cutoff]
-    return {
-        "season": _rank_block(starts),
-        "month": _rank_block(month_starts, RANK_MONTH_MIN_STARTS),
-    }
+    season = _rank_block(starts, season_min)
+    month = _rank_block(month_starts, RANK_MONTH_MIN_STARTS)
+    if season is None and month is None:
+        return None
+    return {"season": season, "month": month}
 
 
 def main():
@@ -252,6 +253,14 @@ def main():
     month_cutoff = (
         date.fromisoformat(latest_date) - timedelta(days=RANK_MONTH_DAYS - 1)
     ).isoformat()
+
+    # Games played by each club, for the rising season minimum.
+    team_gp = {}
+    for home, away in conn.execute("SELECT home_abbrev, away_abbrev FROM games"):
+        for club in (home, away):
+            if club:
+                team_gp[club] = team_gp.get(club, 0) + 1
+    league_gp = max(team_gp.values()) if team_gp else 0
 
     print("Training expected-goals model...")
     xg_model = xg.train_from_db(conn)
@@ -405,7 +414,8 @@ def main():
 
         form = compute_form(last_games, last_shots)
         cons = compute_consistency(last_games)
-        rank = compute_rank(last_games, month_cutoff)
+        season_min = max(1, math.ceil(RANK_SEASON_SHARE * team_gp.get(team, league_gp)))
+        rank = compute_rank(last_games, month_cutoff, season_min)
 
         payload = {
             "id": gid,
@@ -460,6 +470,7 @@ def main():
     meta = {
         "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "seasons": list(SEASON_LABELS.values()),
+        "seasonShare": RANK_SEASON_SHARE,
         "monthWindow": {
             "start": month_cutoff,
             "end": latest_date,

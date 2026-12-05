@@ -146,10 +146,11 @@ using one number:
   weights; the arithmetic does it.
 - **QS%** is not shown; it only breaks ties. It correlates about 0.84 with
   GSAA/60, so weighting it too would count the same signal twice.
-- An appearance needs **10 starts of 20+ minutes** to qualify. The 30-day board
-  is a rolling window ending on the latest game in the data, and needs **6
-  starts inside that window**, so a backup with a couple of hot nights cannot
-  top a recency board. The season list uses every start.
+- An appearance needs **35% of his team's games** as starts of 20+ minutes, so
+  the bar rises by itself as the schedule fills in (about 11 starts right now).
+  The 30-day board is independent: a rolling window ending on the latest game in
+  the data, needing **6 starts inside that window**, so a hot recent run can
+  qualify even before the season sample is there.
 - The page itself stays lean: the three inputs are explained at the top, and the
   table shows only rank, goalie, starts, and the score.
 - **Negative scores are normal.** They mean below average and/or uncertain, not
