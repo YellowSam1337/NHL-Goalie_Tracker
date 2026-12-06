@@ -104,6 +104,13 @@
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
   #danger table, #situation table, #goalList { font-size: 13px; }
+  #splits th:first-child, #splits td:first-child,
+  #rest th:first-child, #rest td:first-child { white-space: nowrap; }
+  #games th:first-child, #games td:first-child,
+  #goalList th:first-child, #goalList td:first-child,
+  #formGames th:first-child, #formGames td:first-child { white-space: nowrap; }
+  #games th:nth-child(3), #games td:nth-child(3),
+  #formGames th:nth-child(4), #formGames td:nth-child(4) { white-space: nowrap; }
   #splits th, #splits td, #rest th, #rest td, #otTable th, #otTable td,
   #soTable th, #soTable td { text-align: right; }
   #splits th:first-child, #splits td:first-child,
@@ -191,3 +198,44 @@
   /* Keep values aligned when a label wraps to two lines. */
   #workloadBody .form-metric .k { min-height: 2.7em; }
   .warn { color: #6d4800; }
+  .swipe-note { display: none; }
+
+  /* phone layout */
+  @media (max-width: 640px) {
+    .wrap { padding: 18px 12px 44px; }
+    header { gap: 2px 10px; }
+    h1 { font-size: 19px; }
+    .stamp { font-size: 11px; }
+    /* Two tabs on the first row, the long one full-width underneath. */
+    .nav { gap: 6px; margin: 14px 0 2px; }
+    .nav a { flex: 1 1 calc(50% - 3px); text-align: center; padding: 8px; font-size: 12.5px; }
+    .card { padding: 13px; margin-top: 12px; }
+    .controls { gap: 10px; margin: 16px 0 12px; }
+    .control { flex: 1 1 auto; }
+    select { width: 100%; min-width: 0; padding: 9px 10px; font-size: 13px; }
+    .who { gap: 10px; margin-bottom: 12px; }
+    .who img { width: 46px; height: 46px; }
+    .who .name { font-size: 16px; }
+    .tiles { gap: 8px; }
+    .tile { padding: 10px 12px; }
+    .tile .v { font-size: 23px; }
+    table { font-size: 13px; }
+    thead th { padding: 7px 6px; }
+    tbody td { padding: 7px 6px; }
+    #formTable td, #formTable th, #rankTable td, #rankTable th,
+    #goalList td, #goalList th, #formGames td, #formGames th { padding: 7px 6px; }
+    /* The rank list and the short goalie tables read better scrolling with
+       the page than trapped inside a second, vertical scroller. */
+    .scroll-box:not(.board-scroll) { max-height: none; }
+    /* Wide tables keep the name/date column pinned while you swipe. */
+    .sticky-col th:first-child, .sticky-col td:first-child {
+      position: sticky; left: 0; z-index: 2; background: var(--card);
+      box-shadow: 1px 0 0 rgba(157,150,133,0.6);
+    }
+    .sticky-col thead th:first-child { z-index: 3; }
+    .swipe-note { display: block; font-size: 11px; color: var(--muted); margin-top: 7px; }
+  }
+  /* An even 5 x 2 stat sheet on phones; auto-fit otherwise leaves a lone tile. */
+  @media (max-width: 520px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }

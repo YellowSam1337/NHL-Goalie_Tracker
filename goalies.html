@@ -160,26 +160,27 @@
 
   <div class="card">
     <h2>Game log <span id="rowCount" style="color:var(--muted);font-weight:400"></span></h2>
-    <div class="table-scroll scroll-box">
+    <div class="table-scroll scroll-box sticky-col">
       <table id="games">
         <thead>
           <tr>
             <th data-key="date">Date</th>
             <th data-key="opp">Opp</th>
-            <th data-key="home">Home/Away</th>
-            <th data-key="started">Starter/Relief</th>
             <th data-key="decision">Result</th>
             <th data-key="sa">SA</th>
             <th data-key="ga">GA</th>
             <th data-key="xga">xGA</th>
             <th data-key="sv">SV%</th>
             <th data-key="toi">TOI</th>
+            <th data-key="home">Home/Away</th>
+            <th data-key="started">Starter/Relief</th>
             <th data-key="pulled">Pulled</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
+    <div class="swipe-note">Swipe sideways for the rest of the columns.</div>
     <div class="sub">Pulled = replaced by another goalie.</div>
   </div>
 
@@ -627,14 +628,14 @@ function renderTable(games) {
     return `<tr>
       <td>${g.date}</td>
       <td>${g.opp || '—'}</td>
-      <td>${g.home ? 'Home' : 'Away'}</td>
-      <td>${g.started ? 'Starter' : 'Relief'}</td>
       <td>${resultLabel(g)}</td>
       <td>${num(g.sa)}</td>
       <td>${num(g.ga)}</td>
       <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
       <td>${svp(g.sv)}</td>
       <td>${g.toi ? Math.round(g.toi) : '—'}</td>
+      <td>${g.home ? 'Home' : 'Away'}</td>
+      <td>${g.started ? 'Starter' : 'Relief'}</td>
       <td>${g.pulled ? 'Yes' : ''}</td>
     </tr>`;
   }).join('');
