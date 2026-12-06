@@ -234,6 +234,8 @@
     }
     .sticky-col thead th:first-child { z-index: 3; }
     .swipe-note { display: block; font-size: 11px; color: var(--muted); margin-top: 7px; }
+    /* The chart itself shrinks on phones; scale its dots back up so they stay legible. */
+    .cons-strip circle { transform-box: fill-box; transform-origin: center; transform: scale(1.8); }
   }
   /* An even 5 x 2 stat sheet on phones; auto-fit otherwise leaves a lone tile. */
   @media (max-width: 520px) {
