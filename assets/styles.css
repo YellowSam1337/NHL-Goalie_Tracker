@@ -1,19 +1,19 @@
 
   :root {
-    --bg: #bdb7ab;
-    --card: #d0cabd;
-    --card-2: #c5bfb2;
-    --line: #a29a89;
+    --bg: #b7b1a5;
+    --card: #cac4b8;
+    --card-2: #bfb9ac;
+    --line: #9d9685;
     --text: #17140f;
-    --muted: #38332c;
-    --accent: #115228;
+    --muted: #363028;
+    --accent: #105026;
     --accent-2: #1d1a15;
-    --bad: #8f2119;
+    --bad: #8b2018;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(1200px 600px at 50% -10%, #c6c0b4 0%, var(--bg) 55%);
+    background: radial-gradient(1200px 600px at 50% -10%, #c0baae 0%, var(--bg) 55%);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
@@ -72,16 +72,16 @@
   thead th:first-child, thead th:nth-child(2), thead th:nth-child(3) { text-align: left; }
   thead th:hover { color: var(--text); }
   thead th.sorted { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-  tbody td { padding: 8px 10px; text-align: right; border-bottom: 1px solid rgba(162,154,137,0.5); font-variant-numeric: tabular-nums; }
+  tbody td { padding: 8px 10px; text-align: right; border-bottom: 1px solid rgba(157,150,133,0.5); font-variant-numeric: tabular-nums; }
   tbody td:first-child, tbody td:nth-child(2), tbody td:nth-child(3) { text-align: left; }
   tbody tr:hover { background: rgba(23,20,15,0.045); }
   .tag { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-  .tag.W { background: rgba(17,82,40,0.13); color: var(--accent); }
-  .tag.L { background: rgba(143,33,25,0.13); color: var(--bad); }
-  .tag.O { background: rgba(113,74,0,0.15); color: #714a00; }
-  .tag.OT { background: rgba(113,74,0,0.15); color: #714a00; }
-  .tag.SO { background: rgba(3,105,161,0.12); color: #0369a1; }
-  .tag.R { background: rgba(56,51,44,0.12); color: var(--muted); }
+  .tag.W { background: rgba(16,80,38,0.13); color: var(--accent); }
+  .tag.L { background: rgba(139,32,24,0.13); color: var(--bad); }
+  .tag.O { background: rgba(109,72,0,0.15); color: #6d4800; }
+  .tag.OT { background: rgba(109,72,0,0.15); color: #6d4800; }
+  .tag.SO { background: rgba(3,105,161,0.13); color: #0369a1; }
+  .tag.R { background: rgba(54,48,40,0.13); color: var(--muted); }
   .table-scroll { overflow-x: auto; }
   /* The goals list can run long; keep it to a fixed-height box with a sticky
      header so it never dominates the page. */
@@ -89,7 +89,7 @@
   .scroll-box::-webkit-scrollbar { width: 10px; }
   .scroll-box::-webkit-scrollbar-track { background: var(--card-2); border-radius: 5px; }
   .scroll-box::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
-  .scroll-box::-webkit-scrollbar-thumb:hover { background: #8a8272; }
+  .scroll-box::-webkit-scrollbar-thumb:hover { background: #857d6c; }
   .scroll-box thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
 
   /* shot map */
@@ -115,7 +115,7 @@
   #goalList td, #goalList th { padding: 6px 8px; }
   #goalList th:nth-child(1), #goalList th:nth-child(2), #goalList th:nth-child(5),
   #goalList td:nth-child(1), #goalList td:nth-child(2), #goalList td:nth-child(5) { text-align: left; }
-  .rink-wrap { background: #efece5; border-radius: 10px; padding: 6px; }
+  .rink-wrap { background: #ece9e2; border-radius: 10px; padding: 6px; }
   .sub { font-size: 12px; color: var(--text); margin-top: 8px; }
 
   /* recent form */
@@ -142,9 +142,9 @@
   #formTable td:first-child, #formTable th:first-child { white-space: nowrap; }
 
   footer { margin-top: 26px; font-size: 12px; color: var(--muted); line-height: 1.6; }
-  .error { background: rgba(143,33,25,0.08); border: 1px solid rgba(143,33,25,0.32); color: #701d18;
+  .error { background: rgba(139,32,24,0.08); border: 1px solid rgba(139,32,24,0.32); color: #701d18;
     padding: 16px; border-radius: 12px; font-size: 14px; line-height: 1.7; }
-  code { background: #c7c0b3; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+  code { background: #c1bbaf; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
 
   /* top navigation */
   .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 4px; }
@@ -190,4 +190,4 @@
   .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
   /* Keep values aligned when a label wraps to two lines. */
   #workloadBody .form-metric .k { min-height: 2.7em; }
-  .warn { color: #714a00; }
+  .warn { color: #6d4800; }
