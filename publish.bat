@@ -110,7 +110,7 @@ echo ============================================
 rem Stage only the files the site and pipeline actually use. A blanket
 rem `git add -A` once committed a stray empty file; explicit paths keep
 rem preview harnesses and temp files out of the repository.
-"%GIT%" add index.html board.html goalies.html assets data pipeline .github .gitignore README.md publish.bat run-pipeline.bat check-data.bat
+"%GIT%" add index.html board.html goalies.html assets data pipeline .github .gitignore README.md publish.bat run-pipeline.bat check-data.bat CNAME
 "%GIT%" diff --cached --quiet
 if errorlevel 1 (
   rem Name the commit after what actually changed.
@@ -133,7 +133,7 @@ if errorlevel 1 (
 
 echo.
 echo Published. GitHub Pages rebuilds in about a minute:
-echo   https://yellowsam1337.github.io/NHL-Goalie_Tracker/
+echo   https://nhlgoalietracker.com/
 echo.
 popd
 pause

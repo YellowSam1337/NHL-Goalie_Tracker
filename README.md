@@ -3,7 +3,7 @@
 A local website with game-by-game and shot-level stats for **every NHL goalie
 who has played a regular-season game in 2026–27**.
 
-**Live site:** https://yellowsam1337.github.io/NHL-Goalie_Tracker/
+**Live site:** https://nhlgoalietracker.com/
 **Source:** https://github.com/YellowSam1337/NHL-Goalie_Tracker
 
 ## How to use it
