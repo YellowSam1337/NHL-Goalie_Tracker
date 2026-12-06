@@ -253,7 +253,13 @@ function resultLabel(g) {
   return g.decision;
 }
 
-$('stamp').textContent = 'Data updated ' + INDEX.generatedAt;
+const built = new Date(INDEX.generatedAt);
+$('stamp').textContent = 'Data updated ' + (isNaN(built.getTime())
+  ? INDEX.generatedAt
+  : built.toLocaleString([], {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit',
+    }));
 
 /* ---------- loading one goalie file ---------- */
 function loadGoalie(id) {

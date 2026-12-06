@@ -94,7 +94,13 @@ const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
 ));
 
-$('stamp').textContent = 'Data updated ' + INDEX.generatedAt;
+const built = new Date(INDEX.generatedAt);
+$('stamp').textContent = 'Data updated ' + (isNaN(built.getTime())
+  ? INDEX.generatedAt
+  : built.toLocaleString([], {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit',
+    }));
 $('seasonShare').textContent =
   Math.round((INDEX.seasonShare || 0.35) * 100) + '%';
 

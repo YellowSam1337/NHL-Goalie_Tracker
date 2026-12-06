@@ -14,7 +14,7 @@ import math
 import os
 import sqlite3
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nhl import player_landing  # noqa: E402
@@ -468,7 +468,7 @@ def main():
         print(f"  {len(index)} goalies")
 
     meta = {
-        "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seasons": list(SEASON_LABELS.values()),
         "seasonShare": RANK_SEASON_SHARE,
         "monthWindow": {
