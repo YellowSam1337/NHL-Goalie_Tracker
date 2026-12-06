@@ -23,6 +23,32 @@ who has played a regular-season game in 2026–27**.
    GitHub. The live site rebuilds itself about a minute later. It stops
    without publishing if the audit fails.
 
+## Automatic daily updates
+
+A GitHub Actions workflow (`.github/workflows/update.yml`) keeps the live site
+current without this PC being on:
+
+- It runs at **10:00 UTC** (5–6 am Eastern), after the previous night's games
+  are final. GitHub may start scheduled runs a few minutes late.
+- It downloads only games it has not seen (the raw API cache is carried between
+  runs), rebuilds the database and site files, then runs the same audit as
+  `check-data.bat`. If the audit fails, nothing is published and the last good
+  site stays up.
+- It commits and pushes only when something changed; GitHub Pages redeploys
+  about a minute later.
+- You can also start it by hand: **GitHub → Actions → Refresh data → Run
+  workflow**.
+
+The workflow commits the files the site serves (`data/index.js`,
+`data/goalie-<id>.js`, and the page files). `data/goalie.db` stays a local build
+artifact and is refreshed the next time you run `run-pipeline.bat` or
+`publish.bat` here.
+
+Two small caveats: GitHub pauses scheduled workflows after 60 days with no
+repository activity (the daily data commits keep it active during the season),
+and Pages caches files for 10 minutes, so new numbers can take that long to
+appear.
+
 ## The files
 
 | File / folder | Purpose |
@@ -37,6 +63,7 @@ who has played a regular-season game in 2026–27**.
 | `run-pipeline.bat` | **The main one.** Rebuilds everything. |
 | `check-data.bat` | Audits the data and reports anything that looks wrong. |
 | `publish.bat` | Rebuilds, audits, commits, and pushes — the one-click update for the live site. |
+| `.github/workflows/update.yml` | Daily cloud refresh that rebuilds and publishes the data without this PC. |
 | `pipeline/nhl.py` | Talks to the NHL API and caches responses. |
 | `pipeline/collect.py` | Downloads the whole league into the database. |
 | `pipeline/export.py` | Writes the per-goalie files the site loads. |

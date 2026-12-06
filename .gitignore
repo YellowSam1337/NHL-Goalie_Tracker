@@ -16,3 +16,6 @@ desktop.ini
 
 # Raw NHL response cache (normally lives in %LOCALAPPDATA%)
 goalie-tracker-cache/
+
+# Cache used by the GitHub Actions refresh
+.cache/

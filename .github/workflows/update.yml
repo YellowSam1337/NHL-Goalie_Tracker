@@ -1,0 +1,72 @@
+name: Refresh data
+
+# Rebuilds the site's data from the NHL API every morning and pushes the
+# result. GitHub Pages then redeploys on its own. You can also start it by
+# hand from the Actions tab (Run workflow).
+on:
+  schedule:
+    # 10:00 UTC = 5:00 am EST / 6:00 am EDT, after the previous night's games
+    # are final. GitHub can start scheduled runs a few minutes late.
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore the NHL download cache
+        uses: actions/cache@v4
+        with:
+          # nhl.py keeps raw API responses under LOCALAPPDATA. Point it inside
+          # the workspace so the cache can be carried from run to run.
+          path: .cache/goalie-tracker-cache
+          key: nhl-cache-${{ github.run_id }}
+          restore-keys: |
+            nhl-cache-
+
+      - name: Download any new games
+        env:
+          LOCALAPPDATA: ${{ github.workspace }}/.cache
+        run: python pipeline/collect.py
+
+      - name: Write the site data
+        env:
+          LOCALAPPDATA: ${{ github.workspace }}/.cache
+        run: python pipeline/export.py
+
+      - name: Audit the data
+        env:
+          LOCALAPPDATA: ${{ github.workspace }}/.cache
+        run: python pipeline/verify.py
+
+      - name: Commit and push when the numbers changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Only the files the website actually serves. goalie.db is a local
+          # build artifact; committing it daily would bloat the repository.
+          git add data/index.js data/goalie-*.js index.html board.html goalies.html assets
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+
+          git commit -m "Data refresh $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
