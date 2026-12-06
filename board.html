@@ -119,8 +119,8 @@ function renderFormBoard() {
   $('formBoardNote').innerHTML = 'Click a row to open that goalie. "L4" = his last 4 games; the baseline '
     + 'is his past games. GSAA/60 = goals saved above expected per 60 minutes in those games. '
     + 'Δ HD% is the change in save % on high-danger shots from inside 10 ft. '
-    + 'QS% is the share of his starts with GSAA above zero — he stopped more than an average goalie '
-    + 'would have on those shots. QS% and Volatility are season-long, over starts of 20+ minutes; '
+    + 'QS% (Quality Starts) is the share of his starts with GSAA above zero — he stopped more than an '
+    + 'average goalie would have on those shots. QS% and Volatility are season-long, over starts of 20+ minutes; '
     + 'click "Volatility" to rank the league from steadiest to most volatile. '
     + (excluded
       ? `${excluded} goalie${excluded === 1 ? ' has' : 's have'} fewer than 7 appearances and ${excluded === 1 ? 'is' : 'are'} not shown. `
