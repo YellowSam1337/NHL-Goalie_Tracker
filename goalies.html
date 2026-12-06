@@ -211,9 +211,22 @@ if (!INDEX || !INDEX.goalies || !INDEX.goalies.length) {
 const state = { goalieId: INDEX.goalies[0].id, season: INDEX.seasons[0], sortKey: 'date', sortDir: -1 };
 
 // Allow a link like goalies.html?goalie=<id> (used by the league form board).
-const wantedGoalie = new URLSearchParams(location.search).get('goalie');
+const wantedGoalie = new URLSearchParams(location.search).get('goalie')
+  || new URLSearchParams(location.hash.replace(/^#/, '')).get('goalie');
 if (wantedGoalie && INDEX.goalies.some((g) => String(g.id) === wantedGoalie)) {
   state.goalieId = wantedGoalie;
+}
+
+// Keep the address bar in sync so a refresh reopens the same goalie.
+function rememberGoalie(id) {
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('goalie', id);
+    history.replaceState(null, '', url);
+  } catch (err) {
+    // Some browsers block history updates on file:// pages; fall back to the hash.
+    try { location.hash = 'goalie=' + encodeURIComponent(id); } catch (err2) { /* ignore */ }
+  }
 }
 const loadState = {};
 let shotMode = 'all';
@@ -920,6 +933,7 @@ async function render() {
 $('goalie').addEventListener('change', (e) => {
   if (!e.target.value) return; // ignore an empty selection
   state.goalieId = e.target.value;
+  rememberGoalie(state.goalieId);
   render();
 });
 
