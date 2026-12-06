@@ -30,10 +30,10 @@ current without this PC being on:
 
 - It runs at **10:00 UTC** (5–6 am Eastern), after the previous night's games
   are final. GitHub may start scheduled runs a few minutes late.
-- It downloads only games it has not seen (the raw API cache is carried between
-  runs), rebuilds the database and site files, then runs the same audit as
-  `check-data.bat`. If the audit fails, nothing is published and the last good
-  site stays up.
+- It downloads any new games and re-checks games from the last **10 days**
+  (the NHL keeps correcting events after a game ends), then rebuilds the
+  database and site files and runs the same audit as `check-data.bat`. If the
+  audit fails, nothing is published and the last good site stays up.
 - It commits and pushes the refreshed files; GitHub Pages redeploys about a
   minute later. A quiet day still refreshes the "Data updated" stamp, so expect
   one small commit per run.
@@ -74,8 +74,9 @@ appear.
 | `pipeline/verify.py` | The audit script behind `check-data.bat`. |
 
 Raw downloaded JSON is cached in `%LOCALAPPDATA%\goalie-tracker-cache`
-(outside OneDrive, because it is large). Delete that folder to force a full
-re-download.
+(outside OneDrive, because it is large). Games from the last 10 days are
+re-downloaded on every run so late NHL corrections are applied; older games
+come from the cache. Delete that folder to force a full re-download.
 
 ## What the site shows
 

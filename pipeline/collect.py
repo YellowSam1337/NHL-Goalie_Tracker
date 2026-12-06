@@ -13,6 +13,7 @@ Run it with:  run-pipeline.bat   (or: python pipeline\\collect.py)
 Downloads are cached, so re-running only fetches games it hasn't seen.
 """
 
+import datetime as dt
 import math
 import os
 import sqlite3
@@ -32,6 +33,11 @@ DB_PATH = os.path.join(ROOT, "data", "goalie.db")
 
 SEASONS = ["20262027"]
 SEASON_LABELS = {"20262027": "2026-27"}
+
+# The NHL retypes, moves and removes events for a while after a game ends.
+# Re-download these recent games on every run so those corrections are picked
+# up instead of being frozen in the cache forever. Older games never change.
+REFRESH_DAYS = 10
 
 TEAMS = [
     "ANA", "BOS", "BUF", "CGY", "CAR", "CHI", "COL", "CBJ",
@@ -321,19 +327,37 @@ def list_games(season):
     return found
 
 
-def boxscore(game_id):
-    return cached_json(f"box-{game_id}.json", f"{API}/gamecenter/{game_id}/boxscore")
+def boxscore(game_id, max_age_seconds=None):
+    return cached_json(
+        f"box-{game_id}.json",
+        f"{API}/gamecenter/{game_id}/boxscore",
+        max_age_seconds=max_age_seconds,
+    )
 
 
-def play_by_play(game_id):
-    return cached_json(f"pbp-{game_id}.json", f"{API}/gamecenter/{game_id}/play-by-play")
+def play_by_play(game_id, max_age_seconds=None):
+    return cached_json(
+        f"pbp-{game_id}.json",
+        f"{API}/gamecenter/{game_id}/play-by-play",
+        max_age_seconds=max_age_seconds,
+    )
 
 
 # ---------------------------------------------------------------- per game
 
-def collect_game(conn, game_id, season):
-    box = boxscore(game_id)
-    pbp = play_by_play(game_id)
+def collect_game(conn, game_id, season, game_date):
+    # Re-download recent games so the NHL's later corrections are applied.
+    max_age = None
+    try:
+        played = dt.date.fromisoformat(game_date)
+        today = dt.datetime.now(dt.timezone.utc).date()
+        if played >= today - dt.timedelta(days=REFRESH_DAYS):
+            max_age = 0
+    except (TypeError, ValueError):
+        pass
+
+    box = boxscore(game_id, max_age_seconds=max_age)
+    pbp = play_by_play(game_id, max_age_seconds=max_age)
 
     home = box.get("homeTeam") or {}
     away = box.get("awayTeam") or {}
@@ -548,7 +572,7 @@ def main():
         started = time.time()
         for i, (game_id, date) in enumerate(sorted(games.items()), 1):
             try:
-                n_goalies, n_shots = collect_game(conn, game_id, season)
+                n_goalies, n_shots = collect_game(conn, game_id, season, date)
                 conn.commit()
             except Exception as exc:
                 conn.rollback()
