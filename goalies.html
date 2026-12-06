@@ -526,7 +526,8 @@ function renderConsistency(games) {
 
   const gridline = (v, color, dash) => `
     <line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"
-      stroke="${color}" stroke-width="1" stroke-dasharray="${dash}" opacity="0.8"/>`;
+      stroke="${color}" stroke-width="1.2" stroke-dasharray="${dash}" opacity="0.9"
+      vector-effect="non-scaling-stroke"/>`;
 
   const first = starts[0].date.slice(5), last = starts[n - 1].date.slice(5);
 
@@ -541,7 +542,8 @@ function renderConsistency(games) {
         <text x="${padL - 8}" y="${y(2) + 4}" fill="#105026" font-size="11" text-anchor="end">+2</text>
         <text x="${padL - 8}" y="${y(0) + 4}" fill="#38332c" font-size="11" text-anchor="end">0</text>
         <text x="${padL - 8}" y="${y(-2) + 4}" fill="#8b2018" font-size="11" text-anchor="end">−2</text>
-        <path d="${path}" fill="none" stroke="#38332c" stroke-width="1" opacity="0.25"/>
+        <path d="${path}" fill="none" stroke="#38332c" stroke-width="2" opacity="0.6"
+              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         ${dots}
         <text x="${padL}" y="${H - 6}" fill="#38332c" font-size="11">${first}</text>
         <text x="${W - padR}" y="${H - 6}" fill="#38332c" font-size="11" text-anchor="end">${last}</text>
