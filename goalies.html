@@ -517,7 +517,7 @@ function renderConsistency(games) {
   const dots = starts.map((g, i) => {
     const v = vals[i];
     const color = v > 0 ? '#105026' : v < 0 ? '#8b2018' : '#38332c';
-    const r = 2.6 + Math.min(2.2, Math.abs(v) * 0.7);
+    const r = 3.2 + Math.min(2.6, Math.abs(v) * 0.9);
     const tip = `${g.date} vs ${g.opp}: ${signed(v)} GSAA `
       + `(${g.ga} GA on ${g.sa} SA, xGA ${g.xga.toFixed(1)})`;
     return `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${r.toFixed(1)}" `
