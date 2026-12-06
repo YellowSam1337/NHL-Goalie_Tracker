@@ -62,6 +62,22 @@ echo Using Git:    %GIT%
 echo Branch:       !BRANCH!
 echo.
 
+rem ------------------------------------------------------------------- sync
+rem The nightly GitHub Action also pushes to this branch. Fast-forward to it
+rem first so the push at the end is not rejected.
+echo Syncing with GitHub...
+"%GIT%" pull --ff-only origin !BRANCH! >nul 2>&1
+if errorlevel 1 (
+  echo.
+  echo Could not fast-forward from GitHub.
+  echo The daily update has commits this PC does not have yet. Commit or
+  echo stash any local changes, then run this file again.
+  echo.
+  popd
+  pause
+  exit /b 1
+)
+
 echo ============================================
 echo   Step 1 of 4: downloading shot data
 echo ============================================

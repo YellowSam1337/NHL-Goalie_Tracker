@@ -19,9 +19,9 @@ who has played a regular-season game in 2026–27**.
    scores and prints a PASS / WARN / FAIL report. Nothing to trust — just run
    it and read the result.
 4. **Publish it:** double-click `publish.bat`.
-   It runs the rebuild and the audit, then commits and pushes the result to
-   GitHub. The live site rebuilds itself about a minute later. It stops
-   without publishing if the audit fails.
+   It first fast-forwards to the daily GitHub update, then runs the rebuild and
+   the audit, commits, and pushes. The live site rebuilds itself about a minute
+   later. It stops without publishing if the audit fails.
 
 ## Automatic daily updates
 
@@ -34,8 +34,11 @@ current without this PC being on:
   runs), rebuilds the database and site files, then runs the same audit as
   `check-data.bat`. If the audit fails, nothing is published and the last good
   site stays up.
-- It commits and pushes only when something changed; GitHub Pages redeploys
-  about a minute later.
+- It commits and pushes the refreshed files; GitHub Pages redeploys about a
+  minute later. A quiet day still refreshes the "Data updated" stamp, so expect
+  one small commit per run.
+- `publish.bat` fast-forwards to these commits first, so a manual update from
+  this PC still pushes cleanly.
 - You can also start it by hand: **GitHub → Actions → Refresh data → Run
   workflow**.
 
