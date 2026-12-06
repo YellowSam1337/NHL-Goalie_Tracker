@@ -426,7 +426,8 @@ def main():
             "seasons": seasons,
         }
 
-        body = json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
+        body = json.dumps(payload, ensure_ascii=True, separators=(",", ":"),
+                          allow_nan=False)
         write_js(
             os.path.join(OUT_DIR, f"goalie-{gid}.js"),
             "window.GOALIE_DATA = window.GOALIE_DATA || {};\n"
@@ -482,7 +483,8 @@ def main():
     write_js(
         os.path.join(OUT_DIR, "index.js"),
         "window.GOALIE_INDEX = "
-        + json.dumps(meta, ensure_ascii=True, separators=(",", ":"))
+        + json.dumps(meta, ensure_ascii=True, separators=(",", ":"),
+                     allow_nan=False)
         + ";\n",
     )
 

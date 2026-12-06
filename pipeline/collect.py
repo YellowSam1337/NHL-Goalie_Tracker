@@ -210,14 +210,19 @@ def strength_of(situation_code, shooting_is_home):
     except ValueError:
         return "EV"
     if shooting_is_home:
-        for_sk, against_sk, against_g = home_skaters, away_skaters, away_goalie
+        for_sk, against_sk, for_g, against_g = home_skaters, away_skaters, home_goalie, away_goalie
     else:
-        for_sk, against_sk, against_g = away_skaters, home_skaters, home_goalie
+        for_sk, against_sk, for_g, against_g = away_skaters, home_skaters, away_goalie, home_goalie
     if against_g == 0:
         return "EN"
-    if for_sk > against_sk:
+    # Extra attacker: the shooting team's own goalie is out, so one of their
+    # skaters is the sixth man, not a power-play skater. Judge the advantage
+    # on the remaining skaters, exactly as situation_of does from the other
+    # side. A pure 6-on-5 is even strength for xG purposes, not a power play.
+    base = for_sk - 1 if for_g == 0 else for_sk
+    if base > against_sk:
         return "PP"
-    if for_sk < against_sk:
+    if base < against_sk:
         return "SH"
     return "EV"
 
@@ -307,6 +312,7 @@ def goalie_sequence(plays, home_id, away_id):
 def list_games(season):
     """Every regular-season game that has been played, from team schedules."""
     found = {}
+    failed = []
     for team in TEAMS:
         try:
             data = cached_json(
@@ -316,6 +322,7 @@ def list_games(season):
             )
         except Exception as exc:
             print(f"   schedule {team} {season} failed: {exc}")
+            failed.append(team)
             continue
         for game in data.get("games") or []:
             game_type = game.get("gameType") or game.get("type")
@@ -324,6 +331,12 @@ def list_games(season):
             if game.get("gameState") not in PLAYED_STATES:
                 continue
             found[game["id"]] = game.get("gameDate")
+    if failed:
+        # A missing team's schedule silently drops that team's games. Fail the
+        # run instead; the cached schedules are only 10 minutes old, so a
+        # retry moments later will usually succeed.
+        raise RuntimeError(
+            f"schedule download failed for: {', '.join(failed)}")
     return found
 
 
@@ -566,10 +579,18 @@ def main():
 
     for season in SEASONS:
         print(f"== {SEASON_LABELS[season]} ==")
-        games = list_games(season)
+        try:
+            games = list_games(season)
+        except RuntimeError as exc:
+            print(f"   {exc}")
+            print("Stopping: publishing a partial season would be worse than "
+                  "publishing nothing. Run again in a few minutes.")
+            conn.close()
+            sys.exit(1)
         print(f"   {len(games)} regular-season games to process")
 
         started = time.time()
+        failed_games = []
         for i, (game_id, date) in enumerate(sorted(games.items()), 1):
             try:
                 n_goalies, n_shots = collect_game(conn, game_id, season, date)
@@ -577,6 +598,7 @@ def main():
             except Exception as exc:
                 conn.rollback()
                 print(f"   game {game_id} failed: {exc}")
+                failed_games.append(game_id)
                 continue
 
             if i % 25 == 0 or i == len(games):
@@ -593,6 +615,16 @@ def main():
     print(f"\nDone. {total_shots} shots, {total_apps} goalie appearances, "
           f"{total_goalies} goalies.")
     conn.close()
+
+    if failed_games:
+        print(f"\nFAILED: {len(failed_games)} game(s) did not download "
+              f"({', '.join(str(g) for g in failed_games)}).")
+        print("Stopping with an error so nothing partial is published. "
+              "Run again in a few minutes.")
+        sys.exit(1)
+    if not total_apps:
+        print("\nFAILED: no appearances were collected at all.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

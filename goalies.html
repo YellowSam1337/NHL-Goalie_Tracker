@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NHL Goalie Tracker — Individual Goalie Stats</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23105026'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css?v=2">
 </head>
 <body>
@@ -16,7 +17,7 @@
   <nav class="nav">
     <a href="index.html">Power Rankings</a>
     <a href="board.html">League Form Board</a>
-    <a href="goalies.html" class="active">Individual Goalie Stats</a>
+    <a href="goalies.html" class="active" aria-current="page">Individual Goalie Stats</a>
   </nav>
 
   <div class="controls">
@@ -261,18 +262,25 @@ $('stamp').textContent = 'Data updated ' + (isNaN(built.getTime())
     }));
 
 /* ---------- loading one goalie file ---------- */
+const loadWaiters = {};
 function loadGoalie(id) {
   return new Promise((resolve) => {
     if (!id) return resolve(null);
     if (window.GOALIE_DATA[id]) return resolve(window.GOALIE_DATA[id]);
     if (loadState[id] === 'missing') return resolve(null);
+    if (loadState[id] === 'loading') { loadWaiters[id].push(resolve); return; }
+    loadState[id] = 'loading';
+    loadWaiters[id] = [resolve];
+    const done = () => {
+      loadState[id] = window.GOALIE_DATA[id] ? 'loaded' : 'missing';
+      const waiters = loadWaiters[id] || [];
+      delete loadWaiters[id];
+      waiters.forEach((r) => r(window.GOALIE_DATA[id] || null));
+    };
     const script = document.createElement('script');
     script.src = 'data/goalie-' + id + '.js';
-    script.onload = () => {
-      loadState[id] = window.GOALIE_DATA[id] ? 'loaded' : 'missing';
-      resolve(window.GOALIE_DATA[id] || null);
-    };
-    script.onerror = () => { loadState[id] = 'missing'; resolve(null); };
+    script.onload = done;
+    script.onerror = done;
     document.head.appendChild(script);
   });
 }
@@ -336,12 +344,13 @@ function renderTiles(games) {
   const tiles = [
     { k: 'GP', v: s.gp, sub: `${s.gs} started` },
     { k: 'Record', v: `${s.w}-${s.l}-${s.o}` },
-    { k: 'SV%', v: svp(s.sv), cls: s.sv >= 0.9 ? 'good' : 'bad' },
-    { k: 'GAA', v: s.gaa == null ? '—' : s.gaa.toFixed(2), cls: s.gaa != null && s.gaa <= 2.75 ? 'good' : 'bad' },
+    { k: 'SV%', v: svp(s.sv), cls: s.sv == null ? '' : s.sv >= 0.9 ? 'good' : 'bad' },
+    { k: 'GAA', v: s.gaa == null ? '—' : s.gaa.toFixed(2), cls: s.gaa == null ? '' : s.gaa <= 2.75 ? 'good' : 'bad' },
     { k: 'Shots faced', v: s.sa },
     { k: 'Goals against', v: s.ga, sub: 'excl. shootout' },
     { k: 'xGA', v: xga.toFixed(1) },
-    { k: 'GSAA', v: (gsaa > 0 ? '+' : '') + gsaa.toFixed(1), cls: gsaa > 0 ? 'good' : 'bad' },
+    { k: 'GSAA', v: Math.abs(gsaa) < 0.05 ? '0.0' : (gsaa > 0 ? '+' : '') + gsaa.toFixed(1),
+      cls: Math.abs(gsaa) < 0.05 ? '' : gsaa > 0 ? 'good' : 'bad' },
     { k: 'Shutouts', v: s.so, cls: s.so > 0 ? 'good' : '' },
     { k: 'Pulled', v: s.pulled, cls: s.pulled > 0 ? 'bad' : '' },
   ];
@@ -461,6 +470,7 @@ function renderOvertime(games) {
 /* ---------- who header ---------- */
 function renderWho() {
   const g = goalieMeta();
+  document.title = g.name + ' — NHL Goalie Tracker';
   const img = g.headshot
     ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
     : '';
@@ -647,13 +657,15 @@ function renderTable(games) {
   const body = rows.map((g) => {
     return `<tr>
       <td>${g.date}</td>
-      <td>${g.opp || '—'}</td>
+      <td>${escapeHtml(g.opp || '—')}</td>
       <td>${resultLabel(g)}</td>
       <td>${num(g.sa)}</td>
       <td>${num(g.ga)}</td>
       <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
       <td>${svp(g.sv)}</td>
-      <td>${g.toi ? Math.round(g.toi) : '—'}</td>
+      <td>${g.toi ? (g.toi < 1
+        ? '0:' + String(Math.round(g.toi * 60)).padStart(2, '0')
+        : Math.round(g.toi)) : '—'}</td>
       <td>${g.home ? 'Home' : 'Away'}</td>
       <td>${g.started ? 'Starter' : 'Relief'}</td>
       <td>${g.pulled ? 'Yes' : ''}</td>
@@ -664,7 +676,12 @@ function renderTable(games) {
     body || '<tr><td colspan="11" class="empty">No games in this season.</td></tr>';
 
   document.querySelectorAll('#games thead th').forEach((th) => {
-    th.classList.toggle('sorted', th.dataset.key === key);
+    const active = th.dataset.key === key;
+    th.classList.toggle('sorted', active);
+    th.classList.toggle('asc', active && dir === 1);
+    th.classList.toggle('desc', active && dir === -1);
+    if (active) th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+    else th.removeAttribute('aria-sort');
   });
 }
 
@@ -746,6 +763,11 @@ function renderShots(season) {
 
   if (!all.length) {
     $('shotmap').innerHTML = '<div class="empty">No shots in this range.</div>';
+    $('danger').innerHTML = '';
+    $('situation').innerHTML = '';
+    $('goalCount').textContent = '';
+    const gl = document.querySelector('#goalList tbody');
+    if (gl) gl.innerHTML = '';
     return;
   }
 
@@ -816,13 +838,13 @@ function renderShots(season) {
     + 'pulled its goalie with no penalty in play (usually 6-on-5).</div>';
 
   /* goals against list */
-  $('goalCount').textContent = `(${goals.length})`;
+  $('goalCount').textContent = `(${goals.length} · ${rangeName})`;
   const goalRows = goals
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || a.period - b.period)
     .map((g) => `<tr>
       <td>${g.date}</td>
-      <td>${g.opp}</td>
+      <td>${escapeHtml(g.opp || '—')}</td>
       <td>${g.period}</td>
       <td>${g.time}</td>
       <td>${escapeHtml(g.shooter)}</td>
@@ -917,9 +939,23 @@ async function render() {
   $('consistencyBody').innerHTML = '<div class="empty">Loading…</div>';
   $('workloadBody').innerHTML = '<div class="empty">Loading…</div>';
   $('shotmap').innerHTML = '<div class="empty">Loading…</div>';
+  // Clear the previous goalie's tables too, so his numbers never sit beside
+  // the new name while the next file loads.
+  document.querySelectorAll(
+    '#splits tbody, #rest tbody, #otTable tbody, #soTable tbody, '
+    + '#goalList tbody, #games tbody'
+  ).forEach((tb) => { tb.innerHTML = ''; });
+  $('danger').innerHTML = '';
+  $('situation').innerHTML = '';
 
   const goalie = await loadGoalie(id);
   if (token !== renderToken) return; // selection changed while loading
+
+  if (!goalie) {
+    $('tiles').innerHTML = '<div class="empty">Could not load this goalie\'s data. '
+      + 'Check your connection and refresh the page.</div>';
+    return;
+  }
 
   const season = goalie ? (goalie.seasons[state.season] || null) : null;
   const games = season ? season.games : [];
@@ -948,32 +984,40 @@ $('season').addEventListener('change', (e) => {
 });
 
 document.querySelectorAll('#shotRange button').forEach((btn) => {
+  btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
   btn.addEventListener('click', () => {
     shotRange = btn.dataset.range;
     document.querySelectorAll('#shotRange button').forEach((b) => {
       b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
     });
     renderShots(seasonData());
   });
 });
 
 document.querySelectorAll('#shotFilter button').forEach((btn) => {
+  btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
   btn.addEventListener('click', () => {
     shotMode = btn.dataset.mode;
     document.querySelectorAll('#shotFilter button').forEach((b) => {
       b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
     });
     renderShots(seasonData());
   });
 });
 
 document.querySelectorAll('#games thead th').forEach((th) => {
+  th.tabIndex = 0;
   th.addEventListener('click', () => {
     const key = th.dataset.key;
     if (state.sortKey === key) state.sortDir *= -1;
     else { state.sortKey = key; state.sortDir = -1; }
     const season = seasonData();
     if (season) renderTable(season.games);
+  });
+  th.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); }
   });
 });
 

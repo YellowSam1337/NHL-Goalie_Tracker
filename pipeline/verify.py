@@ -144,6 +144,38 @@ def main():
         report("fail", "some games have no goalie appearances",
                f"{games_with_apps} of {total_games}")
 
+    # The cached team schedules are the only record of games the collector
+    # may have missed entirely (a failed download leaves no row to check).
+    # Their FINAL/OFF ids must match the games table exactly.
+    sched_files = []
+    if os.path.isdir(CACHE_DIR):
+        sched_files = [n for n in os.listdir(CACHE_DIR)
+                       if n.startswith("sched-") and n.endswith(".json")]
+    if sched_files:
+        expected = set()
+        for name in sched_files:
+            try:
+                with open(os.path.join(CACHE_DIR, name), encoding="utf-8") as fh:
+                    sched = json.load(fh)
+            except Exception:
+                continue
+            for game in sched.get("games") or []:
+                if (game.get("gameType") or game.get("type")) != 2:
+                    continue
+                if game.get("gameState") in ("FINAL", "OFF") and game.get("id"):
+                    expected.add(game["id"])
+        db_ids = {r[0] for r in conn.execute("SELECT game_id FROM games")}
+        missing_ids = expected - db_ids
+        extra_ids = db_ids - expected
+        if not missing_ids and not extra_ids:
+            report("pass", "every scheduled final game is in the database",
+                   f"{len(expected)} games")
+        else:
+            report("fail", "database games do not match the cached schedules",
+                   f"missing {len(missing_ids)}, extra {len(extra_ids)}")
+    else:
+        report("warn", "schedule coverage could not be checked (no cached schedules)")
+
     bad_apps = conn.execute(
         "SELECT COUNT(*) FROM goalie_games WHERE shots_against > 0 AND toi_minutes <= 0"
     ).fetchone()[0]
@@ -403,13 +435,18 @@ def main():
                      if (box.get(s) or {}).get("id") != team_id), None)
         if side is None:
             return None
+        opp_id = (box.get(side) or {}).get("id")
         team_sog = (box.get(side) or {}).get("sog")
         if team_sog is None:
             return None
+        # Only empty-net goals scored BY the opponent reduce the shots this
+        # goalie faced. Empty-net goals scored by his own team never reached
+        # him and must not be subtracted.
         empty_net = sum(
             1 for play in pbp.get("plays") or []
             if play.get("typeDescKey") == "goal"
             and not (play.get("details") or {}).get("goalieInNetId")
+            and (play.get("details") or {}).get("eventOwnerTeamId") == opp_id
         )
         return team_sog - empty_net
 
@@ -617,6 +654,25 @@ def main():
     else:
         report("fail", "shootout attempts in the index do not match the database",
                f"{index_so_att} vs {len(so_rows)}")
+
+    # The index is rebuilt from the database by export.py; if export was
+    # skipped or failed partway, these sums drift apart. Comparing totals
+    # against the database catches a stale site publish.
+    index_gp = sum((g.get("gp") or 0) for g in index["goalies"])
+    if index_gp == total_apps:
+        report("pass", "appearances in the index match the database",
+               f"{index_gp:,}")
+    else:
+        report("fail", "appearances in the index do not match the database",
+               f"{index_gp:,} vs {total_apps:,}")
+
+    index_shots = sum((g.get("shots") or 0) for g in index["goalies"])
+    if index_shots == total_shots:
+        report("pass", "shots in the index match the database",
+               f"{index_shots:,}")
+    else:
+        report("fail", "shots in the index do not match the database",
+               f"{index_shots:,} vs {total_shots:,}")
 
     total_gsaa = sum((g.get("gsaa") or 0.0) for g in index["goalies"])
     kind = "pass" if abs(total_gsaa) <= 2.0 else "warn"

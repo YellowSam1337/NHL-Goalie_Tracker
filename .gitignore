@@ -19,3 +19,7 @@ goalie-tracker-cache/
 
 # Cache used by the GitHub Actions refresh
 .cache/
+
+# Local build artifact: rebuilt by collect.py, never committed. Tracking it
+# meant a stale database could sit beside newer bot-committed data files.
+data/goalie.db

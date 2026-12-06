@@ -62,7 +62,7 @@ appear.
 | `assets/styles.css` | Shared styles for the pages. |
 | `data/index.js` | Manifest: every goalie, plus when data was last built. Generated. |
 | `data/goalie-<id>.js` | One goalie's games + shots. Generated. |
-| `data/goalie.db` | SQLite database with every game, appearance, and shot. Generated. |
+| `data/goalie.db` | SQLite database with every game, appearance, and shot. Generated locally; git-ignored and not tracked. |
 | `run-pipeline.bat` | **The main one.** Rebuilds everything. |
 | `check-data.bat` | Audits the data and reports anything that looks wrong. |
 | `publish.bat` | Rebuilds, audits, commits, and pushes — the one-click update for the live site. |
@@ -187,11 +187,11 @@ using one number:
 - **Negative scores are normal.** They mean below average and/or uncertain, not
   "bad".
 
-Example (early December 2026, season board): Tarasov's raw +0.91 is the best in
-the league, but his games swing enough for a ±0.44 error bar, so he scores 0.47.
-Hellebuyck's +0.59 comes with a ±0.24 error bar and scores 0.35 — closer than
-the raw rates suggest, because Tarasov's number is built on less certain ground.
-That is the point of the adjustment.
+Example (early December 2026, season board): Tarasov's raw +0.94 is the best in
+the league, but his games swing enough for a ±0.44 error bar, so he scores 0.51.
+Ullmark's +0.82 comes with a ±0.24 error bar and scores 0.58 — ahead of Tarasov
+once uncertainty is priced in, because Tarasov's number is built on less certain
+ground. That is the point of the adjustment.
 
 ## Workload
 
@@ -303,7 +303,7 @@ the most recent team; each game still lists the actual opponent.
   (`REG`, `OT`, `SO`). A shootout game also plays a 5-minute overtime, but it
   is classified as **SO** only — so the overtime and shootout categories never
   double-count the same game.
-- **Long dump-ins are kept, at their true distance.** About 683 shots (1.9%)
+- **Long dump-ins are kept, at their true distance.** About 722 shots (1.8%)
   are taken from beyond centre ice, some from 170+ feet. They count in the
   official `shotsAgainst`, so they stay in the totals. The map is a half rink,
   so they are drawn on the centre line; the tooltip shows the real distance.
@@ -315,14 +315,12 @@ the most recent team; each game still lists the actual opponent.
   re-measures every shot from the raw files.)
 - **Accuracy:** the audit in `check-data.bat` reconciles every goalie-game
   against the official box score. As of the latest run: goals matched exactly
-  (2,703 vs 2,703) and shots on goal matched within 0.02% (24,927 vs 24,921).
-  The six one-shot differences are games where the box score disagrees with
-  itself. In five, the goalie's saves plus goals add up to one more than its
-  shots against. In the sixth (Ullmark, 3 Dec 2026), the team's shot total is
-  one higher than the goalie's shots against plus the empty-net goal. In every
-  case the play-by-play agrees with the larger number, so the audit reconciles
-  these games against the box's saves + goals (or, for Ullmark, the team total
-  minus empty-net goals) instead of warning about them. The site keeps the
+  (2,805 vs 2,805) and shots on goal matched within 0.02%
+  (25,765 tracked vs 25,760 official). The handful of one-shot differences are
+  games where the box score disagrees with itself — its shots-against field
+  sits one below the goalie's saves plus goals. In every case the play-by-play
+  agrees with the larger number, so the audit reconciles those games against
+  saves + goals instead of warning about them. The site keeps the
   published box-score figures for games and save percentages, so those match
   NHL.com; the extra shot only nudges that game's shot-level xGA/GSAA.
 
@@ -331,6 +329,10 @@ the most recent team; each game still lists the actual opponent.
 `check-data.bat` verifies, without touching the internet:
 
 - every game has goalies, and no team has two starters
+- every game on the cached team schedules is present in the database
+  (catches a missed download; needs the cache, like the direction checks)
+- the index's appearance and shot totals match the database (catches a
+  stale or half-finished export)
 - every shot has a goalie and coordinates inside the rink
 - every stored distance recomputes from its coordinates
 - every distance matches the rink direction recorded in the raw play-by-play
