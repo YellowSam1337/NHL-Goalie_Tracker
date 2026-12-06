@@ -350,6 +350,14 @@ def collect_game(conn, game_id, season):
         types = {(p.get("periodDescriptor") or {}).get("periodType") for p in plays}
         ended_in = "SO" if "SO" in types else "OT" if "OT" in types else "REG"
 
+    # Rebuild this game's rows from scratch. The NHL sometimes retypes or
+    # removes an event after it is first published; INSERT OR REPLACE would
+    # leave the old shot row behind, pointing at an event that no longer
+    # exists. Clearing first keeps the database faithful to the current file.
+    conn.execute("DELETE FROM goalie_games WHERE game_id = ?", (game_id,))
+    conn.execute("DELETE FROM shots WHERE game_id = ?", (game_id,))
+    conn.execute("DELETE FROM shootout_shots WHERE game_id = ?", (game_id,))
+
     conn.execute(INSERT_GAME, (
         game_id,
         box.get("gameDate"),
@@ -543,6 +551,7 @@ def main():
                 n_goalies, n_shots = collect_game(conn, game_id, season)
                 conn.commit()
             except Exception as exc:
+                conn.rollback()
                 print(f"   game {game_id} failed: {exc}")
                 continue
 

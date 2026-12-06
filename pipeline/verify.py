@@ -36,6 +36,10 @@ CACHE_DIR = os.path.join(
 
 counts = {"pass": 0, "warn": 0, "fail": 0}
 
+# The only play types stored in the shots table. Other events can share an
+# eventId after the NHL retypes a play, so they must not be measured here.
+SHOT_TYPES = {"shot-on-goal", "goal", "missed-shot"}
+
 
 def report(kind, text, detail=""):
     counts[kind] += 1
@@ -81,6 +85,8 @@ def check_direction(conn):
             pbp = json.load(fh)
         home_id = (pbp.get("homeTeam") or {}).get("id")
         for play in pbp.get("plays") or []:
+            if play.get("typeDescKey") not in SHOT_TYPES:
+                continue
             hit = events.get(play.get("eventId"))
             side = play.get("homeTeamDefendingSide")
             details = play.get("details") or {}
