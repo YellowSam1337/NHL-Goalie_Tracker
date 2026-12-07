@@ -59,6 +59,9 @@ appear.
 | `index.html` | The power rankings page (full season / last 30 days). The landing page. |
 | `board.html` | The league form board page (sortable detail table). |
 | `goalies.html` | The individual goalie stats page (tiles, shot maps, game logs). |
+| `about.html` | Plain-language explanation of the data, xG model, rankings and accuracy checks. |
+| `robots.txt` | Crawler rules and the sitemap location. |
+| `sitemap.xml` | The pages search engines should index. |
 | `assets/styles.css` | Shared styles for the pages. |
 | `data/index.js` | Manifest: every goalie, plus when data was last built. Generated. |
 | `data/goalie-<id>.js` | One goalie's games + shots. Generated. |

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About &amp; Methodology — NHL Goalie Tracker</title>
+<meta name="description" content="How NHL Goalie Tracker works: data source, expected-goals model, GSAA, power-ranking formula, qualifying thresholds and update schedule.">
+<link rel="canonical" href="https://nhlgoalietracker.com/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NHL Goalie Tracker">
+<meta property="og:title" content="About &amp; Methodology — NHL Goalie Tracker">
+<meta property="og:description" content="How the 2026-27 NHL goalie stats, xG model, GSAA and power rankings are built.">
+<meta property="og:url" content="https://nhlgoalietracker.com/about.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23105026'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=2">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NHL <span>Goalie</span> Tracker</h1>
+    <div class="stamp">2026-27 season · updated daily</div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html">Power Rankings</a>
+    <a href="board.html">League Form Board</a>
+    <a href="goalies.html">Individual Goalie Stats</a>
+  </nav>
+
+  <div class="card" style="margin-top:18px">
+    <h2>About this site</h2>
+    <p>NHL Goalie Tracker is an independent, fan-made stats site covering every goalie who has
+      appeared in a 2026-27 NHL regular-season game. It is rebuilt automatically every morning
+      from the NHL's public API and is not affiliated with, endorsed by, or sponsored by the NHL.</p>
+    <p>The goal is simple: show what a goalie actually faced, not just how many saves he made.
+      Save percentage treats a routine shot and a backdoor one-timer the same. Expected goals
+      does not.</p>
+  </div>
+
+  <div class="card">
+    <h2>What you can look up</h2>
+    <ul>
+      <li><a href="index.html">Power Rankings</a> — the league ordered by one quality-and-consistency
+        score, for the full season or the last 30 days.</li>
+      <li><a href="board.html">League Form Board</a> — every goalie's last four games against his
+        own baseline, plus season-long quality starts and volatility.</li>
+      <li><a href="goalies.html">Individual Goalie Stats</a> — summary tiles, shot maps, danger-zone
+        and situation splits, recent form, consistency, workload, goals against and a full game log.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Expected goals (xG) and GSAA</h2>
+    <p>For every shot on goal, the site estimates the probability that it becomes a goal using a
+      logistic model trained on this season's shots. The inputs are distance from the net, shooting
+      angle, shot type (wrist, snap, slap, backhand, tip-in, deflection, wrap-around), game state
+      (even strength, power play, shorthanded) and whether the shot was a rebound.</p>
+    <p><strong>xGA</strong> (expected goals against) is the sum of those probabilities over the shots
+      a goalie faced — the goals an average goalie would allow on the same workload.
+      <strong>GSAA</strong> (goals saved above expected) is xGA minus actual goals against. Positive
+      means he stopped more than expected; negative means more went in than expected.</p>
+    <p>Shootouts are excluded from shots, maps, goals against, xGA, GSAA and GAA, and are tracked
+      separately. Empty-net goals and shots are never charged to a goalie.</p>
+  </div>
+
+  <div class="card">
+    <h2>Power rankings</h2>
+    <p>Each qualifying goalie gets one score: <strong>GSAA per 60 minutes minus one standard
+      error</strong>. The error bar is built from the game-to-game spread of his GSAA and his number
+      of starts, so a wild goalie and a small sample both give part of their raw rate back. No
+      hand-picked weights.</p>
+    <p>To qualify for the full-season board, a goalie needs starts of 20+ minutes in at least 35% of
+      his team's games so far. The Last 30 Days board stands on its own: 6 starts of 20+ minutes
+      inside a rolling 30-day window. Ties are broken by quality-start rate.</p>
+  </div>
+
+  <div class="card">
+    <h2>Accuracy and updates</h2>
+    <p>The data is rebuilt every morning at about 10:00 UTC (5–6 am Eastern). New games are added,
+      and games from the last 10 days are re-downloaded so late NHL corrections are picked up.
+      Each run finishes with an audit that reconciles every goalie-game against the official box
+      score, checks shot geometry against the raw play-by-play, and verifies every exported file.
+      If the audit fails, nothing is published and the last good site stays live.</p>
+    <p>The model is deliberately simple and transparent. It cannot see screens, traffic, pre-shot
+      passes or goalie positioning, so treat GSAA as a strong hint rather than a verdict. The site
+      shows its work so you can judge it.</p>
+  </div>
+
+  <div class="card">
+    <h2>Data notes</h2>
+    <ul>
+      <li>Source: the NHL's public (unofficial) API. It can change without notice.</li>
+      <li>2026-27 regular season only; preseason and playoffs are excluded.</li>
+      <li>Save percentage is shown as a decimal (0.892).</li>
+      <li>Shot coordinates are normalized so the tracked goalie's net is always on the right.</li>
+      <li>Long dump-ins from beyond centre ice are kept at their true distance.</li>
+      <li>No ads, no analytics scripts, no paywall.</li>
+    </ul>
+    <p>Found something that looks wrong? The project is open source:
+      <a href="https://github.com/YellowSam1337/NHL-Goalie_Tracker">github.com/YellowSam1337/NHL-Goalie_Tracker</a>.</p>
+  </div>
+
+  <footer>
+    Data: NHL Public API. Not affiliated with the NHL. · <a href="about.html">About &amp; methodology</a>
+  </footer>
+</div>
+</body>
+</html>

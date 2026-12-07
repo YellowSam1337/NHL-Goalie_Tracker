@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NHL Goalie Tracker — Individual Goalie Stats</title>
+<title>NHL Goalie Stats — 2026-27 | NHL Goalie Tracker</title>
+<meta name="description" content="Game-by-game 2026-27 NHL goalie stats: shot maps, xG, GSAA, home/away splits, rest, consistency and full game logs for every goalie.">
+<link rel="canonical" href="https://nhlgoalietracker.com/goalies.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NHL Goalie Tracker">
+<meta property="og:title" content="2026-27 NHL Goalie Stats, Shot Maps &amp; GSAA">
+<meta property="og:description" content="Shot maps, xG, GSAA, splits and game logs for every 2026-27 NHL goalie.">
+<meta property="og:url" content="https://nhlgoalietracker.com/goalies.html">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23105026'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css?v=2">
 </head>
@@ -186,7 +194,7 @@
   </div>
 
   <footer>
-    Data: NHL Public API. Not affiliated with the NHL.
+    Data: NHL Public API. Not affiliated with the NHL. · <a href="about.html">About &amp; methodology</a>
   </footer>
 </div>
 
@@ -470,7 +478,7 @@ function renderOvertime(games) {
 /* ---------- who header ---------- */
 function renderWho() {
   const g = goalieMeta();
-  document.title = g.name + ' — NHL Goalie Tracker';
+  document.title = g.name + ' — ' + state.season + ' Stats | NHL Goalie Tracker';
   const img = g.headshot
     ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
     : '';
