@@ -51,31 +51,6 @@
   </div>
 
   <div class="card">
-    <h2>Expected goals (xG) and GSAA</h2>
-    <p>For every shot on goal, the site estimates the probability that it becomes a goal using a
-      logistic model trained on this season's shots. The inputs are distance from the net, shooting
-      angle, shot type (wrist, snap, slap, backhand, tip-in, deflection, wrap-around), game state
-      (even strength, power play, shorthanded) and whether the shot was a rebound.</p>
-    <p><strong>xGA</strong> (expected goals against) is the sum of those probabilities over the shots
-      a goalie faced — the goals an average goalie would allow on the same workload.
-      <strong>GSAA</strong> (goals saved above expected) is xGA minus actual goals against. Positive
-      means he stopped more than expected; negative means more went in than expected.</p>
-    <p>Shootouts are excluded from shots, maps, goals against, xGA, GSAA and GAA, and are tracked
-      separately. Empty-net goals and shots are never charged to a goalie.</p>
-  </div>
-
-  <div class="card">
-    <h2>Power rankings</h2>
-    <p>Each qualifying goalie gets one score: <strong>GSAA per 60 minutes minus one standard
-      error</strong>. The error bar is built from the game-to-game spread of his GSAA and his number
-      of starts, so a wild goalie and a small sample both give part of their raw rate back. No
-      hand-picked weights.</p>
-    <p>To qualify for the full-season board, a goalie needs starts of 20+ minutes in at least 35% of
-      his team's games so far. The Last 30 Days board stands on its own: 6 starts of 20+ minutes
-      inside a rolling 30-day window. Ties are broken by quality-start rate.</p>
-  </div>
-
-  <div class="card">
     <h2>Accuracy and updates</h2>
     <p>The data is rebuilt every morning at about 10:00 UTC (5–6 am Eastern). New games are added,
       and games from the last 10 days are re-downloaded so late NHL corrections are picked up.
@@ -91,8 +66,6 @@
     <h2>Data notes</h2>
     <ul>
       <li>Source: the NHL's public (unofficial) API. It can change without notice.</li>
-      <li>2026-27 regular season only; preseason and playoffs are excluded.</li>
-      <li>Save percentage is shown as a decimal (0.892).</li>
       <li>Shot coordinates are normalized so the tracked goalie's net is always on the right.</li>
       <li>Long dump-ins from beyond centre ice are kept at their true distance.</li>
     </ul>
