@@ -97,12 +97,12 @@ come from the cache. Delete that folder to force a full re-download.
 - **Workload** — shots and high-danger shots faced per 60 minutes, high-danger
   share, and his busiest night
 - **League form board** (its own page, reachable from the nav bar) — every goalie
-  sorted by how far his last 4 games sit above or below his own baseline. It
-  includes **GSAA/60**, so you can also sort the whole league by goals saved
-  above expected in the window, plus season-long **QS%** and **Volatility**
-  columns to rank the league by steadiness. The table sits in a fixed-height
-  scroll box with a pinned header, so the page stays short. Click a row to open
-  that goalie on the stats page.
+  sorted by how far his last 4 games sit above or below his own baseline. Columns
+  show the earlier-games baseline, the last 4 games, and the change for **SV%** and
+  **GAA**, plus the change in high-danger save %, season-long **QS%**, and
+  **Volatility** so you can rank the league by steadiness. The table sits in a
+  fixed-height scroll box with a pinned header, so the page stays short. Click a
+  row to open that goalie on the stats page.
 - **Power rankings** (its own page) — the league ordered twice, by the **last
   30 days** and by the **full season**, using **GSAA/60 minus one error bar** so
   wild form and small samples give part of their number back. The page explains
