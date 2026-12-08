@@ -197,6 +197,15 @@
   .rank-goalie { white-space: nowrap; }
   .team-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
   .score-cell { font-weight: 700; font-size: 15px; }
+  #rankTable .range-sub {
+    display: block; font-size: 10px; font-weight: 400; color: var(--muted);
+    margin-top: 1px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  #rankTable .th-sub {
+    display: block; font-size: 9px; letter-spacing: 0.04em;
+    text-transform: none; font-weight: 400; color: var(--muted);
+  }
+  #rankTable .top5-cell { font-variant-numeric: tabular-nums; color: var(--text); }
   .rank-scroll { max-height: 620px; }
   @media (max-width: 950px) {
     #rankTable td, #rankTable th { padding: 7px 6px; }
@@ -247,6 +256,14 @@
     tbody td { padding: 7px 6px; }
     #formTable td, #formTable th, #rankTable td, #rankTable th,
     #goalList td, #goalList th, #formGames td, #formGames th { padding: 7px 6px; }
+    /* Five ranking columns have to fit a phone without horizontal swiping:
+       let the name wrap, and give the estimate/margin column room to stack. */
+    #rankTable .rank-goalie { white-space: normal; }
+    #rankTable th:first-child, #rankTable td:first-child { width: 28px; }
+    #rankTable th:nth-child(3), #rankTable td:nth-child(3) { width: 46px; }
+    #rankTable th:nth-child(4), #rankTable td:nth-child(4) { width: 70px; }
+    #rankTable th:nth-child(4) { white-space: normal; }
+    #rankTable td, #rankTable th { padding-left: 4px; padding-right: 4px; }
     /* The rank list and the short goalie tables read better scrolling with
        the page than trapped inside a second, vertical scroller. */
     .scroll-box:not(.board-scroll) { max-height: none; }
