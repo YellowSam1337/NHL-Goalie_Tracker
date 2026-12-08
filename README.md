@@ -104,11 +104,10 @@ come from the cache. Delete that folder to force a full re-download.
   scroll box with a pinned header, so the page stays short. Click a row to open
   that goalie on the stats page.
 - **Power rankings** (its own page) — the league ordered twice, by the **last
-  30 days** and by the **full season**, using an **empirical-Bayes estimate**:
-  each goalie's GSAA/60 is pulled toward league average by its sample size and
-  game-to-game spread, with a 90% margin and a top-five probability. The page
-  explains the method at the top and shows rank, goalie, starts, the estimate,
-  its margin, and the top-five chance.
+  30 days** and by the **full season**, using **GSAA/60 minus one error bar** so
+  wild form and small samples give part of their number back. The page explains
+  the three inputs at the top and keeps the table lean: rank, goalie, starts, and
+  the score. No hand-picked weights.
 - **Shot map** — every attempt against the goalie on a half rink. Hover a dot
   for shooter, shot type, distance, strength, and outcome. A **Full season /
   Last 4 games** toggle narrows the map and the tables below it.
@@ -169,38 +168,34 @@ Shootouts are excluded from GSAA, and relief appearances are left out.
 ## Power rankings
 
 `index.html` orders the league twice — **last 30 days** and **full season** —
-using an empirical-Bayes estimate:
+using one number:
 
-**Estimate = observed GSAA/60 pulled toward the league average**
+**Score = GSAA/60 − one error bar**
 
 - **GSAA/60** is the quality part: goals saved above expected per 60 minutes.
-- **Shrinkage:** a goalie's observed rate is a noisy reading of his true rate.
-  The model fits the league's spread of true rates, then pulls each reading
-  toward zero (league average) by how much evidence sits behind it. A 6-start
-  run or a wildly swinging season moves further toward average than a stable
-  25-start run. No hand-picked weights; the arithmetic does it.
-- **90% margin (±):** the posterior uncertainty around the estimate. It is
-  narrower for a long, steady sample and wider for a short or volatile one.
-- **Top 5:** the chance, from the same posterior, that his true rate is one of
-  the five best on that board. It is not the same as his rank — a goalie can sit
-  third on the best estimate yet have only a 25% chance of truly being top five.
-- **QS%** breaks ties. It correlates about 0.84 with GSAA/60, so weighting it
-  again would count the same signal twice.
+- The **error bar** is `(spread of per-game GSAA ÷ √starts) × (60 ÷ average
+  minutes per start)`. It is the wobble you would expect from his game-to-game
+  spread and sample size alone.
+- Subtracting it means a goalie who mixes shutouts with blow-ups, or who has
+  only a handful of starts, gives back part of his raw rate. Nobody picked the
+  weights; the arithmetic does it.
+- **QS%** is not shown; it only breaks ties. It correlates about 0.84 with
+  GSAA/60, so weighting it too would count the same signal twice.
 - An appearance needs **35% of his team's games** as starts of 20+ minutes, so
-  the bar rises by itself as the schedule fills in. The 30-day board is
-  independent: a rolling window ending on the latest game in the data, needing
-  **6 starts inside that window**, so a hot recent run can qualify even before
-  the season sample is there.
-- The page shows rank, goalie, starts, the estimate with its 90% margin, and the
-  top-five chance.
-- **Negative estimates are normal.** They mean below average and/or uncertain,
-  not "bad".
+  the bar rises by itself as the schedule fills in (about 11 starts right now).
+  The 30-day board is independent: a rolling window ending on the latest game in
+  the data, needing **6 starts inside that window**, so a hot recent run can
+  qualify even before the season sample is there.
+- The page itself stays lean: the three inputs are explained at the top, and the
+  table shows only rank, goalie, starts, and the score.
+- **Negative scores are normal.** They mean below average and/or uncertain, not
+  "bad".
 
 Example (early December 2026, season board): Tarasov's raw +0.94 is the best in
-the league, but 11 starts and a 1.44-game spread pull his estimate to about
-+0.21 with a ±0.35 margin. Ullmark's +0.82 on 18 starts and a 0.99 spread keeps
-more of its value: +0.37 ±0.31, and a 56% chance of genuinely being top five.
-That is the point: a spectacular short run is a hint, not a verdict.
+the league, but his games swing enough for a ±0.44 error bar, so he scores 0.51.
+Ullmark's +0.82 comes with a ±0.24 error bar and scores 0.58 — ahead of Tarasov
+once uncertainty is priced in, because Tarasov's number is built on less certain
+ground. That is the point of the adjustment.
 
 ## Workload
 

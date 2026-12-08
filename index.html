@@ -33,10 +33,10 @@
 
   <div class="card rank-intro" style="margin-top:18px">
     <h2>How the rankings work</h2>
-    <p class="rank-lede">Every qualifying goalie gets one estimate. It starts with how many
-      goals he saves above expected per 60 minutes, then pulls that rate toward the league
-      average — more so for a short sample or a wild game-to-game spread. The result is a
-      best estimate, not a verdict: the table shows the uncertainty around it.</p>
+    <p class="rank-lede">Every qualifying goalie gets one score. It starts with how many
+      goals he saves above expected, then gives a little back for games that swing
+      wildly and for a short sample. A steady goalie keeps more of his number than a
+      streaky one with the same average.</p>
     <div class="rank-factors">
       <div class="rank-factor">
         <div class="k">Quality</div>
@@ -44,17 +44,16 @@
       </div>
       <div class="rank-factor">
         <div class="k">Consistency</div>
-        <div class="v">How much his games swing. A wilder spread pulls the estimate further toward average.</div>
+        <div class="v">How much his games swing from night to night.</div>
       </div>
       <div class="rank-factor">
         <div class="k">Workload</div>
-        <div class="v">How many starts the estimate is built on. Fewer starts mean more uncertainty.</div>
+        <div class="v">How many starts the number is built on.</div>
       </div>
     </div>
     <p class="sub">Ties are broken by quality starts (QS%) — the share of his starts
-      with GSAA above zero. A score below zero is normal: below average, uncertain, or both.
-      The ± is a 90% uncertainty margin for his true rate, and Top 5 is the chance he is
-      genuinely top five. Only goalies with at least <span id="seasonShare">35%</span> of their
+      with GSAA above zero. A score below zero is normal: below average, uncertain,
+      or both. Only goalies with at least <span id="seasonShare">35%</span> of their
       team's games as starts of 20+ minutes qualify. The Last 30 Days board stands
       on its own: 6 starts of 20+ minutes inside a rolling 30-day window, even for
       a goalie who has not played enough of the season yet.</p>
@@ -88,7 +87,7 @@
    Power rankings -- 2026-27 season
    Loads data/index.js -> window.GOALIE_INDEX
 
-   Estimate = empirical-Bayes adjusted GSAA/60, computed in pipeline/export.py.
+   Score = GSAA/60 - one standard error, computed in pipeline/export.py.
    This page shows the result only; the inputs are explained up top.
 ================================================================= */
 const INDEX = window.GOALIE_INDEX;
@@ -158,28 +157,22 @@ function render() {
     <th>#</th>
     <th>Goalie</th>
     <th>Starts</th>
-    <th>Est. GSAA/60<span class="th-sub">90% margin</span></th>
-    <th>Top 5</th>
+    <th>Score</th>
   </tr>`;
 
   $('rankNote').innerHTML = monthly
     ? 'Starts from ' + shortDate(WINDOW.start) + ' to ' + shortDate(WINDOW.end)
       + '; ' + (WINDOW.minStarts || 6) + '+ starts to qualify. '
-      + 'Click a row to open that goalie.<br>± is a 90% uncertainty margin; '
-      + 'Top 5 is the chance his true rate is top five.'
-    : 'Every start of 20+ minutes. Click a row to open that goalie.<br>'
-      + '± is a 90% uncertainty margin; Top 5 is the chance his true rate is top five.';
+      + 'Click a row to open that goalie.'
+    : 'Every start of 20+ minutes. Click a row to open that goalie.';
 
   const rows = order.map((g, i) => {
     const b = g.rank[state.view];
-    const half = (b.hi90 - b.lo90) / 2;
-    const range = b.lo90.toFixed(2) + ' to ' + b.hi90.toFixed(2);
     return `<tr data-gid="${g.id}">
       <td class="rank-num${i < 3 ? ' top' : ''}">${i + 1}</td>
       <td class="rank-goalie"><a href="goalies.html?goalie=${g.id}">${escapeHtml(g.name)}</a><span class="team-sub">${escapeHtml(g.team || '—')}</span></td>
       <td>${b.n}</td>
-      <td class="score-cell ${tone(b.score)}" title="Best estimate ${signed(b.score)} GSAA/60; 90% range ${range}; raw ${signed(b.raw60)}">${signed(b.score)}<span class="range-sub">±${half.toFixed(2)}</span></td>
-      <td class="top5-cell" title="Chance his true rate is top five">${Math.round(b.top5 * 100)}%</td>
+      <td class="score-cell ${tone(b.score)}">${signed(b.score)}</td>
     </tr>`;
   }).join('');
 

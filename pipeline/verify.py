@@ -674,53 +674,6 @@ def main():
         report("fail", "shots in the index do not match the database",
                f"{index_shots:,} vs {total_shots:,}")
 
-    # ---------------------------------------------------------------- rankings
-    section("Power-ranking uncertainty")
-    rank_blocks = []
-    for g in index["goalies"]:
-        for board in ("season", "month"):
-            block = (g.get("rank") or {}).get(board)
-            if block:
-                rank_blocks.append((g["name"], board, block))
-
-    bad_interval, bad_between, bad_top5 = [], [], []
-    for name, board, b in rank_blocks:
-        if b.get("lo90") is None or b.get("hi90") is None or b.get("score") is None:
-            bad_interval.append(f"{name} {board}: missing interval")
-            continue
-        if not (b["lo90"] <= b["score"] <= b["hi90"]):
-            bad_interval.append(f"{name} {board}: estimate outside interval")
-        if abs((b["hi90"] - b["score"]) - (b["score"] - b["lo90"])) > 0.002:
-            bad_interval.append(f"{name} {board}: asymmetric interval")
-        raw = b.get("raw60")
-        if raw is not None:
-            low, high = min(0.0, raw), max(0.0, raw)
-            if not (low - 0.01 <= b["score"] <= high + 0.01):
-                bad_between.append(f"{name} {board}: {b['score']} not between 0 and {raw}")
-        if not (0 <= (b.get("top5") or 0) <= 1):
-            bad_top5.append(f"{name} {board}")
-
-    if not rank_blocks:
-        report("warn", "no power-ranking estimates to check")
-    else:
-        report("pass" if not bad_interval else "fail",
-               "every ranking estimate carries a valid 90% interval",
-               f"{len(rank_blocks)} readings" if not bad_interval else "; ".join(bad_interval[:3]))
-        report("pass" if not bad_between else "fail",
-               "every estimate sits between its raw rate and league average",
-               "" if not bad_between else "; ".join(bad_between[:3]))
-
-        for board in ("season", "month"):
-            total = sum(b["top5"] for _, bd, b in rank_blocks if bd == board)
-            kind = "pass" if abs(total - 5.0) <= 0.05 else "fail"
-            report(kind, f"{board} top-five chances sum to five", f"{total:.2f}")
-
-        model = index.get("rankModel") or {}
-        spread = [((model.get(b) or {}).get("betweenSdPerGame") or 0) for b in ("season", "month")]
-        report("pass" if all(s > 0 for s in spread) else "fail",
-               "ranking model has a positive between-goalie spread",
-               f"{spread[0]:.3f} season, {spread[1]:.3f} month")
-
     total_gsaa = sum((g.get("gsaa") or 0.0) for g in index["goalies"])
     kind = "pass" if abs(total_gsaa) <= 2.0 else "warn"
     report(kind, "league-wide GSAA nets to about zero",

@@ -9,11 +9,9 @@ The site loads index.js first, then pulls one goalie file at a time. That
 keeps the page fast even with 100+ goalies.
 """
 
-import heapq
 import json
 import math
 import os
-import random
 import sqlite3
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -45,15 +43,6 @@ CONS_MIN_STARTS = 5  # starts needed before a consistency reading is shown
 RANK_MONTH_DAYS = 30         # rolling window for the recent power ranking
 RANK_MONTH_MIN_STARTS = 6    # starts needed inside that window to qualify
 RANK_SEASON_SHARE = 0.35     # share of his team's games needed as starts
-
-# Empirical-Bayes ranking layer. The observed GSAA rate is pulled toward the
-# league average by its sample size and game-to-game spread; the 90% interval
-# and top-5 probability come from the resulting posterior.
-Z90 = 1.6448536269514722
-TOP_N = 5
-TOP_DRAWS = 40000
-VAR_FLOOR = 0.25
-VAR_PRIOR_DF = 5
 
 
 def _pooled_sv(games):
@@ -186,181 +175,67 @@ def compute_consistency(games):
     }
 
 
-def _starts(games, cutoff=None):
-    starts = [
-        g for g in games
-        if g.get("started") and g.get("xga") is not None
-        and (g.get("toi") or 0) >= 20
-    ]
-    if cutoff is not None:
-        starts = [g for g in starts if (g.get("date") or "") >= cutoff]
-    return starts
+def _rank_block(starts, min_starts):
+    """
+    One power-ranking reading from a set of starts.
 
-
-def _start_summary(starts):
+    Score = GSAA/60 minus one standard error. The error bar uses the
+    game-to-game spread of GSAA and shrinks as starts pile up, so a wild
+    goalie and a small sample both give back some of their raw rate --
+    without any hand-picked weights. Returns None with too few starts.
+    """
     n = len(starts)
-    toi = sum(g.get("toi") or 0 for g in starts)
-    if not n or not toi:
+    if n < min_starts:
         return None
+
     vals = [(g.get("xga") or 0.0) - (g.get("ga") or 0) for g in starts]
+    toi = sum(g.get("toi") or 0 for g in starts)
+    if not toi:
+        return None
+
     mean = sum(vals) / n
-    var = sum((v - mean) ** 2 for v in vals) / (n - 1) if n > 1 else None
+    sd = (sum((v - mean) ** 2 for v in vals) / n) ** 0.5
+    mean_toi = toi / n
+    se60 = (sd / (n ** 0.5)) * 60.0 / mean_toi
+
+    gsaa = sum(vals)
+    gsaa60 = gsaa * 60.0 / toi
     sa = sum(g.get("sa") or 0 for g in starts)
     saves = sum(g.get("saves") or 0 for g in starts)
+
     return {
         "n": n,
-        "toi": toi,
-        "mean_toi": toi / n,
-        "mean": mean,
-        "var": var,
-        "sd": math.sqrt(var) if var is not None else None,
-        "gsaa": sum(vals),
-        "gsaa60": sum(vals) * 60.0 / toi,
-        "qs": sum(1 for v in vals if v > 0) / n,
-        "sv": saves / sa if sa else None,
-        "sa": sa,
-    }
-
-
-def _stabilized_var(summary, pooled_var):
-    """Pull a short run's game-to-game variance toward the league value."""
-    n = summary["n"]
-    var = summary["var"] if summary["var"] is not None else pooled_var
-    var = ((n - 1) * var + VAR_PRIOR_DF * pooled_var) / (n - 1 + VAR_PRIOR_DF)
-    return max(var, VAR_FLOOR)
-
-
-def _fit_prior(summaries):
-    """
-    Normal-normal empirical Bayes by marginal maximum likelihood.
-
-    The prior is centered at zero: GSAA is xGA minus goals and the league total
-    is zero by construction, so zero is the average goalie. Estimating a mean
-    from the qualifiers alone would push every score above zero. Only the
-    between-goalie spread is estimated from the data.
-    """
-    var_parts = [(s["n"] - 1) * s["var"] for s in summaries if s["var"] is not None]
-    df = sum(s["n"] - 1 for s in summaries if s["var"] is not None)
-    pooled_var = sum(var_parts) / df if df else 1.0
-    sigma2 = [_stabilized_var(s, pooled_var) for s in summaries]
-    means = [s["mean"] for s in summaries]
-    ns = [s["n"] for s in summaries]
-
-    def profile(tau2):
-        ll = 0.0
-        for i in range(len(ns)):
-            v = sigma2[i] / ns[i] + tau2
-            ll += -0.5 * math.log(2 * math.pi * v)
-            ll -= 0.5 * means[i] ** 2 / v
-        return ll
-
-    best = None
-    for k in range(121):
-        tau2 = 10 ** (-4 + (math.log10(4.0) + 4) * k / 120)
-        ll = profile(tau2)
-        if best is None or ll > best[0]:
-            best = (ll, tau2)
-    lo = max(1e-6, best[1] / 2)
-    hi = best[1] * 2
-    for k in range(81):
-        tau2 = lo + (hi - lo) * k / 80
-        ll = profile(tau2)
-        if ll > best[0]:
-            best = (ll, tau2)
-    return 0.0, max(best[1], 1e-6), pooled_var, sigma2
-
-
-def _rank_block(summary, mu, tau2, sigma2, top5=None):
-    n = summary["n"]
-    precision = 1.0 / tau2 + n / sigma2
-    post_mean = (mu / tau2 + n * summary["mean"] / sigma2) / precision
-    post_sd = math.sqrt(1.0 / precision)
-    scale = 60.0 / summary["mean_toi"]
-    score = post_mean * scale
-    half = Z90 * post_sd * scale
-    sd = summary["sd"] if summary["sd"] is not None else math.sqrt(sigma2)
-    se60 = (sd / math.sqrt(n)) * scale
-    return {
-        "n": n,
-        "toi": round(summary["toi"], 1),
-        "gsaa": round(summary["gsaa"], 1),
-        "gsaa60": round(summary["gsaa60"], 3),
-        "raw60": round(summary["gsaa60"], 3),
-        "sd": round(summary["sd"], 2) if summary["sd"] is not None else None,
+        "toi": round(toi, 1),
+        "gsaa": round(gsaa, 1),
+        "gsaa60": round(gsaa60, 3),
+        "sd": round(sd, 2),
         "se60": round(se60, 3),
-        "score": round(score, 3),
-        "postSd60": round(post_sd * scale, 3),
-        "lo90": round(score - half, 3),
-        "hi90": round(score + half, 3),
-        "top5": top5,
-        "qs": round(summary["qs"], 4),
-        "sv": round(summary["sv"], 4) if summary["sv"] is not None else None,
-        "sa": int(summary["sa"]),
+        "score": round(gsaa60 - se60, 3),
+        "qs": round(sum(1 for v in vals if v > 0) / n, 4),
+        "sv": round(saves / sa, 4) if sa else None,
+        "sa": int(sa),
     }
 
 
-def _assign_top5(blocks):
-    """Monte Carlo probability that each goalie's true rate is top five."""
-    m = len(blocks)
-    if not m:
-        return
-    rng = random.Random(20261207)
-    draws = [
-        [rng.gauss(b["score"], max(b["postSd60"], 1e-6)) for _ in range(TOP_DRAWS)]
-        for b in blocks
+def compute_rank(games, month_cutoff, season_min):
+    """
+    Season and last-30-days power readings.
+
+    The season list needs RANK_SEASON_SHARE of his team's games as starts, so
+    the bar rises by itself as the schedule fills in. The 30-day list stands on
+    its own: 6 starts inside the window, even for a goalie who has not played
+    enough of the season to make the season board.
+    """
+    starts = [
+        g for g in games
+        if g.get("started") and g.get("xga") is not None and (g.get("toi") or 0) >= 20
     ]
-    counts = [0] * m
-    for d in range(TOP_DRAWS):
-        top = heapq.nlargest(min(TOP_N, m), range(m), key=lambda i: draws[i][d])
-        for i in top:
-            counts[i] += 1
-    for i, block in enumerate(blocks):
-        block["top5"] = round(counts[i] / TOP_DRAWS, 4)
-
-
-def compute_ranks(records, month_cutoff):
-    """
-    Empirical-Bayes season and last-30-days rankings.
-
-    The season board still needs 35% of his team's games as starts; the 30-day
-    board still needs 6 starts in the window. For each board the league prior is
-    fit only on the goalies who qualify, then every qualifying reading is
-    shrunk toward that prior by its own uncertainty.
-    """
-    priors = {}
-    for board in ("season", "month"):
-        entries = []
-        for rec in records:
-            cutoff = month_cutoff if board == "month" else None
-            starts = _starts(rec["games"], cutoff)
-            minimum = RANK_MONTH_MIN_STARTS if board == "month" else rec["season_min"]
-            if len(starts) < minimum:
-                continue
-            summary = _start_summary(starts)
-            if summary:
-                entries.append((rec, summary))
-        if not entries:
-            priors[board] = None
-            continue
-
-        mu, tau2, pooled_var, sigma2 = _fit_prior([s for _, s in entries])
-        blocks = []
-        for (rec, summary), var in zip(entries, sigma2):
-            block = _rank_block(summary, mu, tau2, var)
-            rec["ranks"][board] = block
-            blocks.append(block)
-        _assign_top5(blocks)
-        priors[board] = {
-            "meanPerGame": round(mu, 4),
-            "betweenSdPerGame": round(math.sqrt(tau2), 4),
-            "pooledSdPerGame": round(math.sqrt(pooled_var), 4),
-            "goalies": len(entries),
-        }
-
-    for rec in records:
-        season, month = rec["ranks"].get("season"), rec["ranks"].get("month")
-        rec["index"]["rank"] = {"season": season, "month": month} if (season or month) else None
-    return priors
+    month_starts = [g for g in starts if (g.get("date") or "") >= month_cutoff]
+    season = _rank_block(starts, season_min)
+    month = _rank_block(month_starts, RANK_MONTH_MIN_STARTS)
+    if season is None and month is None:
+        return None
+    return {"season": season, "month": month}
 
 
 def main():
@@ -402,7 +277,6 @@ def main():
     print(f"Exporting {len(goalie_ids)} goalies...")
 
     index = []
-    records = []
     total_files = 0
 
     for gid in goalie_ids:
@@ -541,6 +415,7 @@ def main():
         form = compute_form(last_games, last_shots)
         cons = compute_consistency(last_games)
         season_min = max(1, math.ceil(RANK_SEASON_SHARE * team_gp.get(team, league_gp)))
+        rank = compute_rank(last_games, month_cutoff, season_min)
 
         payload = {
             "id": gid,
@@ -570,7 +445,7 @@ def main():
                        for s in seasons.values() for g in s["games"])
         so_ga = sum((g.get("so") or {}).get("ga", 0)
                     for s in seasons.values() for g in s["games"])
-        entry = {
+        index.append({
             "id": gid,
             "name": name,
             "team": team,
@@ -586,16 +461,9 @@ def main():
             "soSv": round(so_saves / so_att, 4) if so_att else None,
             "form": form,
             "cons": cons,
-        }
-        records.append({
-            "index": entry,
-            "games": last_games,
-            "season_min": season_min,
-            "ranks": {},
+            "rank": rank,
         })
 
-    rank_model = compute_ranks(records, month_cutoff)
-    index = [rec["index"] for rec in records]
     index.sort(key=lambda g: (g["name"].split()[-1], g["name"]))
     if index:
         print(f"  {len(index)} goalies")
@@ -610,7 +478,6 @@ def main():
             "days": RANK_MONTH_DAYS,
             "minStarts": RANK_MONTH_MIN_STARTS,
         },
-        "rankModel": rank_model,
         "goalies": index,
     }
     write_js(
