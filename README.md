@@ -129,8 +129,9 @@ come from the cache. Delete that folder to force a full re-download.
 Goalie performance is streaky, so the site measures the **last 4 games** against
 the goalie's **own earlier games**:
 
-- The baseline **excludes** the last 4. If it included them, a hot streak would
-  drag its own average upward and shrink the very gap being measured.
+- The baseline is **all his earlier games this season** (at least 3) and
+  **excludes** the last 4. If it included them, a hot streak would drag its own
+  average upward and shrink the very gap being measured.
 - Save % is **pooled by shots faced**, not averaged per game, so a 40-shot night
   counts more than a 15-shot one.
 - **High-danger save %** (shots from inside 10 feet) is tracked separately. That
