@@ -99,10 +99,10 @@ come from the cache. Delete that folder to force a full re-download.
 - **League form board** (its own page, reachable from the nav bar) — every goalie
   sorted by how far his last 4 games sit above or below his own baseline. Columns
   show the earlier-games baseline, the last 4 games, and the change for **SV%** and
-  **GAA**, plus the change in high-danger save %, season-long **QS%**, and
-  **Volatility** so you can rank the league by steadiness. The table sits in a
-  fixed-height scroll box with a pinned header, so the page stays short. Click a
-  row to open that goalie on the stats page.
+  **GAA**, plus **GSAA/60** in the window, the change in high-danger save %,
+  season-long **QS%**, and **Volatility** so you can rank the league by steadiness.
+  The table sits in a fixed-height scroll box with a pinned header, so the page stays
+  short. Click a row to open that goalie on the stats page.
 - **Power rankings** (its own page) — the league ordered twice, by the **last
   30 days** and by the **full season**, using **GSAA/60 minus one error bar** so
   wild form and small samples give part of their number back. The page explains
