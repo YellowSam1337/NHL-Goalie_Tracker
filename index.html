@@ -1,14 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NHL Goalie Tracker â€” 2026-27 Power Rankings, xG &amp; GSAA</title>
+<title>NHL Goalie Tracker — 2026-27 Power Rankings, xG &amp; GSAA</title>
 <meta name="description" content="Daily-updated 2026-27 NHL goalie power rankings built on expected goals (xG) and GSAA. See which goalies are saving the most above expected.">
 <link rel="canonical" href="https://nhlgoalietracker.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NHL Goalie Tracker">
-<meta property="og:title" content="NHL Goalie Tracker â€” 2026-27 Power Rankings">
+<meta property="og:title" content="NHL Goalie Tracker — 2026-27 Power Rankings">
 <meta property="og:description" content="Daily-updated 2026-27 NHL goalie power rankings built on expected goals (xG) and GSAA.">
 <meta property="og:url" content="https://nhlgoalietracker.com/">
 <meta name="twitter:card" content="summary">
@@ -51,7 +51,7 @@
         <div class="v">How many starts the number is built on.</div>
       </div>
     </div>
-    <p class="sub">Ties are broken by quality starts (QS%) â€” the share of his starts
+    <p class="sub">Ties are broken by quality starts (QS%) — the share of his starts
       with GSAA above zero. A score below zero is normal: below average, uncertain,
       or both. Only goalies with at least <span id="seasonShare">35%</span> of their
       team's games as starts of 20+ minutes qualify. The Last 30 Days board stands
@@ -77,7 +77,7 @@
   </div>
 
   <footer>
-    Data: NHL Public API. Not affiliated with the NHL. Â· <a href="about.html">About &amp; methodology</a>
+    Data: NHL Public API. Not affiliated with the NHL. · <a href="about.html">About &amp; methodology</a>
   </footer>
 </div>
 
@@ -170,7 +170,7 @@ function render() {
     const b = g.rank[state.view];
     return `<tr data-gid="${g.id}">
       <td class="rank-num${i < 3 ? ' top' : ''}">${i + 1}</td>
-      <td class="rank-goalie"><a href="goalies.html?goalie=${g.id}">${escapeHtml(g.name)}</a><span class="team-sub">${escapeHtml(g.team || 'â€”')}</span></td>
+      <td class="rank-goalie"><a href="goalies.html?goalie=${g.id}">${escapeHtml(g.name)}</a><span class="team-sub">${escapeHtml(g.team || '—')}</span></td>
       <td>${b.n}</td>
       <td class="score-cell ${tone(b.score)}">${signed(b.score)}</td>
     </tr>`;
@@ -202,4 +202,3 @@ render();
 </script>
 </body>
 </html>
-
