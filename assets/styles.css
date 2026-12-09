@@ -267,6 +267,22 @@
     .scroll-box.goal-scroll::-webkit-scrollbar-track {
       background: var(--card-2); border-radius: 4px;
     }
+    /* The game log only grows. Give it the same capped, touch-friendly box so
+       it never turns into a full-page table on a phone. */
+    .scroll-box.game-scroll {
+      max-height: 55vh;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) var(--card-2);
+    }
+    .scroll-box.game-scroll::-webkit-scrollbar { width: 8px; }
+    .scroll-box.game-scroll::-webkit-scrollbar-thumb {
+      background: var(--line); border-radius: 4px;
+    }
+    .scroll-box.game-scroll::-webkit-scrollbar-track {
+      background: var(--card-2); border-radius: 4px;
+    }
     /* The chart itself shrinks on phones; scale its dots and labels back up
        so they stay legible. */
     .cons-strip circle { transform-box: fill-box; transform-origin: center; transform: scale(1.8); }
