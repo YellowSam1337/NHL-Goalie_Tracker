@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NHL Goalie Stats — 2026-27 | NHL Goalie Tracker</title>
+<title>NHL Goalie Stats â€” 2026-27 | NHL Goalie Tracker</title>
 <meta name="description" content="Game-by-game 2026-27 NHL goalie stats: shot maps, xG, GSAA, home/away splits, rest, consistency and full game logs for every goalie.">
 <link rel="canonical" href="https://nhlgoalietracker.com/goalies.html">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://nhlgoalietracker.com/goalies.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23105026'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=2">
+<link rel="stylesheet" href="assets/styles.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -194,7 +194,7 @@
   </div>
 
   <footer>
-    Data: NHL Public API. Not affiliated with the NHL. · <a href="about.html">About &amp; methodology</a>
+    Data: NHL Public API. Not affiliated with the NHL. Â· <a href="about.html">About &amp; methodology</a>
   </footer>
 </div>
 
@@ -242,8 +242,8 @@ let shotRange = 'season';
 let renderToken = 0;
 
 const $ = (id) => document.getElementById(id);
-const svp = (n) => (n == null || isNaN(n)) ? '—' : n.toFixed(3);
-const num = (n) => (n == null || isNaN(n)) ? '—' : String(n);
+const svp = (n) => (n == null || isNaN(n)) ? 'â€”' : n.toFixed(3);
+const num = (n) => (n == null || isNaN(n)) ? 'â€”' : String(n);
 const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
 ));
@@ -308,7 +308,7 @@ function fillSelectors() {
   INDEX.goalies.forEach((g) => {
     const o = document.createElement('option');
     o.value = g.id;
-    o.textContent = `${g.name} (${g.team || '—'})`;
+    o.textContent = `${g.name} (${g.team || 'â€”'})`;
     gSel.appendChild(o);
   });
   gSel.value = String(state.goalieId);
@@ -353,7 +353,7 @@ function renderTiles(games) {
     { k: 'GP', v: s.gp, sub: `${s.gs} started` },
     { k: 'Record', v: `${s.w}-${s.l}-${s.o}` },
     { k: 'SV%', v: svp(s.sv), cls: s.sv == null ? '' : s.sv >= 0.9 ? 'good' : 'bad' },
-    { k: 'GAA', v: s.gaa == null ? '—' : s.gaa.toFixed(2), cls: s.gaa == null ? '' : s.gaa <= 2.75 ? 'good' : 'bad' },
+    { k: 'GAA', v: s.gaa == null ? 'â€”' : s.gaa.toFixed(2), cls: s.gaa == null ? '' : s.gaa <= 2.75 ? 'good' : 'bad' },
     { k: 'Shots faced', v: s.sa },
     { k: 'Goals against', v: s.ga, sub: 'excl. shootout' },
     { k: 'xGA', v: xga.toFixed(1) },
@@ -394,7 +394,7 @@ function renderSplits(games) {
       <td>${s.sa}</td>
       <td>${s.ga}</td>
       <td>${svp(s.sv)}</td>
-      <td>${s.gaa == null ? '—' : s.gaa.toFixed(2)}</td>
+      <td>${s.gaa == null ? 'â€”' : s.gaa.toFixed(2)}</td>
       <td>${r.xga.toFixed(1)}</td>
       <td class="${tone}">${(r.gsaa > 0 ? '+' : '') + r.gsaa.toFixed(1)}</td>
     </tr>`;
@@ -414,7 +414,7 @@ function restLine(label, games) {
     <td>${s.sa}</td>
     <td>${s.ga}</td>
     <td>${svp(s.sv)}</td>
-    <td>${s.gaa == null ? '—' : s.gaa.toFixed(2)}</td>
+    <td>${s.gaa == null ? 'â€”' : s.gaa.toFixed(2)}</td>
     <td>${xga.toFixed(1)}</td>
     <td class="${gsaa > 0 ? 'up' : gsaa < 0 ? 'down' : ''}">${(gsaa > 0 ? '+' : '') + gsaa.toFixed(1)}</td>
   </tr>`;
@@ -448,7 +448,7 @@ function renderOvertime(games) {
     return `<tr>
       <td>${s.gp}</td><td>${s.w}</td><td>${s.o}</td>
       <td>${s.w}-${s.o}</td>
-      <td>${decided ? (s.w / decided).toFixed(3) : '—'}</td>
+      <td>${decided ? (s.w / decided).toFixed(3) : 'â€”'}</td>
     </tr>`;
   };
   const soLine = (list) => {
@@ -459,9 +459,9 @@ function renderOvertime(games) {
     return `<tr>
       <td>${s.gp}</td><td>${s.w}</td><td>${s.o}</td>
       <td>${s.w}-${s.o}</td>
-      <td>${decided ? (s.w / decided).toFixed(3) : '—'}</td>
+      <td>${decided ? (s.w / decided).toFixed(3) : 'â€”'}</td>
       <td>${att}</td>
-      <td>${att ? svp(saves / att) : '—'}</td>
+      <td>${att ? svp(saves / att) : 'â€”'}</td>
     </tr>`;
   };
   document.querySelector('#otTable tbody').innerHTML = line(ot);
@@ -470,19 +470,19 @@ function renderOvertime(games) {
   const all = summarize(ot.concat(so));
   const decided = all.w + all.o;
   document.getElementById('otsoCombined').textContent =
-    `All OT/SO: ${all.gp} GP · ${all.w} win${all.w === 1 ? '' : 's'} · `
+    `All OT/SO: ${all.gp} GP Â· ${all.w} win${all.w === 1 ? '' : 's'} Â· `
     + `${all.o} loss${all.o === 1 ? '' : 'es'}`
-    + (decided ? ` · ${(all.w / decided).toFixed(3)} win rate` : '');
+    + (decided ? ` Â· ${(all.w / decided).toFixed(3)} win rate` : '');
 }
 
 /* ---------- who header ---------- */
 function renderWho() {
   const g = goalieMeta();
-  document.title = g.name + ' — ' + state.season + ' Stats | NHL Goalie Tracker';
+  document.title = g.name + ' â€” ' + state.season + ' Stats | NHL Goalie Tracker';
   const img = g.headshot
     ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
     : '';
-  const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' · ');
+  const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' Â· ');
   $('who').innerHTML = `${img}
     <div>
       <div class="name">${escapeHtml(g.name)}</div>
@@ -535,11 +535,11 @@ function renderConsistency(games) {
     </div>`;
 
   const grid = [
-    metric('Quality starts', pct(qs), qsCls, `${qs} of ${n} · GSAA above 0`),
-    metric('Strong games', pct(strong), strong ? 'up' : 'flat', 'GSAA ≥ +2'),
-    metric('Soft games', pct(soft), soft ? 'down' : 'flat', 'GSAA ≤ −2'),
-    metric('Volatility', sd.toFixed(2), volCls, `${volLabel} · std dev`,
-      'Spread of per-game GSAA. Lower is steadier: under 1.20 steady, 1.20–1.70 typical, over 1.70 high variance.'),
+    metric('Quality starts', pct(qs), qsCls, `${qs} of ${n} Â· GSAA above 0`),
+    metric('Strong games', pct(strong), strong ? 'up' : 'flat', 'GSAA â‰¥ +2'),
+    metric('Soft games', pct(soft), soft ? 'down' : 'flat', 'GSAA â‰¤ âˆ’2'),
+    metric('Volatility', sd.toFixed(2), volCls, `${volLabel} Â· std dev`,
+      'Spread of per-game GSAA. Lower is steadier: under 1.20 steady, 1.20â€“1.70 typical, over 1.70 high variance.'),
     metric('Avg GSAA', signed(mean), mean > 0 ? 'up' : mean < 0 ? 'down' : 'flat', 'per start'),
     metric('Best / worst', `${signed(best)}/${signed(worst)}`, 'flat', 'single starts'),
   ].join('');
@@ -577,7 +577,7 @@ function renderConsistency(games) {
         ${gridline(-2, '#8b2018', '4 4')}
         <text x="${padL - 8}" y="${y(2) + 4}" fill="#105026" font-size="11" text-anchor="end">+2</text>
         <text x="${padL - 8}" y="${y(0) + 4}" fill="#38332c" font-size="11" text-anchor="end">0</text>
-        <text x="${padL - 8}" y="${y(-2) + 4}" fill="#8b2018" font-size="11" text-anchor="end">−2</text>
+        <text x="${padL - 8}" y="${y(-2) + 4}" fill="#8b2018" font-size="11" text-anchor="end">âˆ’2</text>
         <path d="${path}" fill="none" stroke="#38332c" stroke-width="2" opacity="0.6"
               stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         ${dots}
@@ -586,10 +586,10 @@ function renderConsistency(games) {
       </svg>
     </div>
     <div class="sub">Each dot is a start (20+ min). Above the line = he stopped more than expected;
-      below = less. Strong = GSAA ≥ +2, soft = GSAA ≤ −2.</div>
+      below = less. Strong = GSAA â‰¥ +2, soft = GSAA â‰¤ âˆ’2.</div>
     <div class="sub">Volatility is the spread of per-game GSAA (std dev), so lower is more consistent:
-      under 1.20 = steady, 1.20–1.70 = typical, over 1.70 = high variance. Pair it with quality
-      starts — steady can still mean below average.</div>`;
+      under 1.20 = steady, 1.20â€“1.70 = typical, over 1.70 = high variance. Pair it with quality
+      starts â€” steady can still mean below average.</div>`;
 }
 
 /* ---------- workload ---------- */
@@ -616,7 +616,7 @@ function renderWorkload(games, shots) {
   const hdShare = sa ? hd / sa : null;
   const busiest = played.reduce((m, g) => ((g.sa || 0) > (m.sa || 0) ? g : m), played[0]);
 
-  sub.textContent = `(${played.length} appearance${played.length === 1 ? '' : 's'} · ${Math.round(toi)} min)`;
+  sub.textContent = `(${played.length} appearance${played.length === 1 ? '' : 's'} Â· ${Math.round(toi)} min)`;
 
   const metric = (label, value, valueCls, subText, tip) => `
     <div class="form-metric"${tip ? ` title="${tip}"` : ''}>
@@ -626,11 +626,11 @@ function renderWorkload(games, shots) {
     </div>`;
 
   const grid = [
-    metric('Shots per 60\u00A0min', sa60 == null ? '—' : sa60.toFixed(1), 'flat', 'shots on goal',
+    metric('Shots per 60\u00A0min', sa60 == null ? 'â€”' : sa60.toFixed(1), 'flat', 'shots on goal',
       'Shots on goal faced per 60 minutes, pooled by ice time across all appearances.'),
-    metric('High-danger shots per 60\u00A0min', hd60 == null ? '—' : hd60.toFixed(1), 'flat', 'inside 10 ft',
+    metric('High-danger shots per 60\u00A0min', hd60 == null ? 'â€”' : hd60.toFixed(1), 'flat', 'inside 10 ft',
       'High-danger shots on goal (inside 10 feet) faced per 60 minutes.'),
-    metric('High-danger share', hdShare == null ? '—' : `${Math.round(hdShare * 100)}%`, 'flat',
+    metric('High-danger share', hdShare == null ? 'â€”' : `${Math.round(hdShare * 100)}%`, 'flat',
       `${hd} of ${sa} shots`,
       'Share of the shots he faced that came from inside 10 feet.'),
     metric('Busiest night', `${busiest.sa || 0} SA`, 'flat',
@@ -665,15 +665,15 @@ function renderTable(games) {
   const body = rows.map((g) => {
     return `<tr>
       <td>${g.date}</td>
-      <td>${escapeHtml(g.opp || '—')}</td>
+      <td>${escapeHtml(g.opp || 'â€”')}</td>
       <td>${resultLabel(g)}</td>
       <td>${num(g.sa)}</td>
       <td>${num(g.ga)}</td>
-      <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
+      <td>${g.xga == null ? 'â€”' : g.xga.toFixed(1)}</td>
       <td>${svp(g.sv)}</td>
       <td>${g.toi ? (g.toi < 1
         ? '0:' + String(Math.round(g.toi * 60)).padStart(2, '0')
-        : Math.round(g.toi)) : '—'}</td>
+        : Math.round(g.toi)) : 'â€”'}</td>
       <td>${g.home ? 'Home' : 'Away'}</td>
       <td>${g.started ? 'Starter' : 'Relief'}</td>
       <td>${g.pulled ? 'Yes' : ''}</td>
@@ -707,7 +707,7 @@ function rinkMarkup(shots) {
     const r = isGoal ? 0.85 : s.result === 'save' ? 1.0 : 0.75;
     const op = isGoal ? 1 : s.result === 'save' ? 0.45 : 0.28;
     const outcome = isGoal ? 'GOAL' : s.result === 'save' ? 'saved' : 'missed';
-    const tip = `${s.date} P${s.period} ${s.time} vs ${s.opp} — ${s.shooter || '?'} `
+    const tip = `${s.date} P${s.period} ${s.time} vs ${s.opp} â€” ${s.shooter || '?'} `
       + `(${s.type}, ${s.distance} ft${s.rebound ? ', rebound' : ''}, ${s.strength}) ${outcome}`;
     // Goals are red rings with a black centre so they stand out from both the
     // white rink and the faceoff dots.
@@ -787,8 +787,8 @@ function renderShots(season) {
     ? `last ${Math.min(4, allGames.length)} game${Math.min(4, allGames.length) === 1 ? '' : 's'}`
     : `${season.games.length} games`;
   $('shotSummary').textContent =
-    `(${rangeLabel} · ${onGoal} on goal · ${goals.length} goals · `
-    + `${onGoal ? svp(saves.length / onGoal) : '—'} SV%)`;
+    `(${rangeLabel} Â· ${onGoal} on goal Â· ${goals.length} goals Â· `
+    + `${onGoal ? svp(saves.length / onGoal) : 'â€”'} SV%)`;
 
   const rangeName = dates ? 'Last 4 games' : 'Full season';
   $('dangerRange').textContent = `(${rangeName})`;
@@ -805,7 +805,7 @@ function renderShots(season) {
     const sv = onGoal.length ? (onGoal.length - goals) / onGoal.length : null;
     const gsaa = xg - goals;
     return `<tr><td>${label}</td><td>${onGoal.length}</td><td>${goals}</td>`
-      + `<td>${sv == null ? '—' : svp(sv)}</td>`
+      + `<td>${sv == null ? 'â€”' : svp(sv)}</td>`
       + `<td>${xg.toFixed(1)}</td>`
       + `<td class="${gsaa > 0 ? 'up' : gsaa < 0 ? 'down' : ''}">`
       + `${gsaa > 0 ? '+' : ''}${gsaa.toFixed(1)}</td></tr>`;
@@ -813,7 +813,7 @@ function renderShots(season) {
 
   const zones = [
     { label: 'High <10 ft', min: 0, max: 10 },
-    { label: 'Medium 10–25', min: 10, max: 25 },
+    { label: 'Medium 10â€“25', min: 10, max: 25 },
     { label: 'Low 25+ ft', min: 25, max: 9999 },
   ];
   $('danger').innerHTML =
@@ -846,13 +846,13 @@ function renderShots(season) {
     + 'pulled its goalie with no penalty in play (usually 6-on-5).</div>';
 
   /* goals against list */
-  $('goalCount').textContent = `(${goals.length} · ${rangeName})`;
+  $('goalCount').textContent = `(${goals.length} Â· ${rangeName})`;
   const goalRows = goals
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || a.period - b.period)
     .map((g) => `<tr>
       <td>${g.date}</td>
-      <td>${escapeHtml(g.opp || '—')}</td>
+      <td>${escapeHtml(g.opp || 'â€”')}</td>
       <td>${g.period}</td>
       <td>${g.time}</td>
       <td>${escapeHtml(g.shooter)}</td>
@@ -894,34 +894,34 @@ function renderForm(form) {
 
   const grid = [
     metric('SV% (L4)', svp(form.sv),
-      form.svDelta == null ? '—'
-        : (form.svDelta > 0 ? '▲ ' : '▼ ') + Math.abs(form.svDelta).toFixed(3),
+      form.svDelta == null ? 'â€”'
+        : (form.svDelta > 0 ? 'â–² ' : 'â–¼ ') + Math.abs(form.svDelta).toFixed(3),
       svCls, 'prior ' + svp(form.svBase)),
-    metric('GAA (L4)', form.gaa == null ? '—' : form.gaa.toFixed(2),
-      gaaDelta == null ? '—' : (gaaDelta > 0 ? '▲ ' : '▼ ') + Math.abs(gaaDelta).toFixed(2),
-      gaaCls, 'prior ' + (form.gaaBase == null ? '—' : form.gaaBase.toFixed(2))),
+    metric('GAA (L4)', form.gaa == null ? 'â€”' : form.gaa.toFixed(2),
+      gaaDelta == null ? 'â€”' : (gaaDelta > 0 ? 'â–² ' : 'â–¼ ') + Math.abs(gaaDelta).toFixed(2),
+      gaaCls, 'prior ' + (form.gaaBase == null ? 'â€”' : form.gaaBase.toFixed(2))),
     metric('High-danger SV%', svp(form.hd),
-      form.hdDelta == null ? '—'
-        : (form.hdDelta > 0 ? '▲ ' : '▼ ') + Math.abs(form.hdDelta).toFixed(3),
+      form.hdDelta == null ? 'â€”'
+        : (form.hdDelta > 0 ? 'â–² ' : 'â–¼ ') + Math.abs(form.hdDelta).toFixed(3),
       hdCls, 'prior ' + svp(form.hdBase)),
-    metric('GSAA/60 (L4)', form.gsaa60 == null ? '—' : signed(form.gsaa60, 2),
-      form.gsaa60Delta == null ? '—'
-        : (form.gsaa60Delta > 0 ? '▲ ' : '▼ ') + Math.abs(form.gsaa60Delta).toFixed(2),
-      gsaaCls, 'prior ' + (form.gsaa60Base == null ? '—' : signed(form.gsaa60Base, 2))),
+    metric('GSAA/60 (L4)', form.gsaa60 == null ? 'â€”' : signed(form.gsaa60, 2),
+      form.gsaa60Delta == null ? 'â€”'
+        : (form.gsaa60Delta > 0 ? 'â–² ' : 'â–¼ ') + Math.abs(form.gsaa60Delta).toFixed(2),
+      gsaaCls, 'prior ' + (form.gsaa60Base == null ? 'â€”' : signed(form.gsaa60Base, 2))),
     metric('Shots faced (L4)', form.saWindow,
-      form.toiWindow ? Math.round(form.toiWindow) + ' min' : '—', 'flat', 'in the window'),
+      form.toiWindow ? Math.round(form.toiWindow) + ' min' : 'â€”', 'flat', 'in the window'),
   ].join('');
 
   const games = form.recent.slice().reverse().map((g) => {
     const result = resultLabel(g);
     return `<tr>
       <td>${g.date}</td>
-      <td>${g.opp || '—'}</td>
+      <td>${g.opp || 'â€”'}</td>
       <td>${g.home ? 'Home' : 'Away'}</td>
       <td>${result}</td>
       <td>${num(g.sa)}</td>
       <td>${num(g.ga)}</td>
-      <td>${g.xga == null ? '—' : g.xga.toFixed(1)}</td>
+      <td>${g.xga == null ? 'â€”' : g.xga.toFixed(1)}</td>
       <td>${svp(g.sv)}</td>
     </tr>`;
   }).join('');
@@ -943,10 +943,10 @@ async function render() {
 
   renderWho();
   renderForm(goalieMeta().form);
-  $('tiles').innerHTML = '<div class="empty">Loading…</div>';
-  $('consistencyBody').innerHTML = '<div class="empty">Loading…</div>';
-  $('workloadBody').innerHTML = '<div class="empty">Loading…</div>';
-  $('shotmap').innerHTML = '<div class="empty">Loading…</div>';
+  $('tiles').innerHTML = '<div class="empty">Loadingâ€¦</div>';
+  $('consistencyBody').innerHTML = '<div class="empty">Loadingâ€¦</div>';
+  $('workloadBody').innerHTML = '<div class="empty">Loadingâ€¦</div>';
+  $('shotmap').innerHTML = '<div class="empty">Loadingâ€¦</div>';
   // Clear the previous goalie's tables too, so his numbers never sit beside
   // the new name while the next file loads.
   document.querySelectorAll(
@@ -1034,3 +1034,4 @@ render();
 </script>
 </body>
 </html>
+
