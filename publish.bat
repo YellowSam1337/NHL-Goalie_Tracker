@@ -110,7 +110,7 @@ echo ============================================
 rem Stage only the files the site and pipeline actually use. A blanket
 rem `git add -A` once committed a stray empty file; explicit paths keep
 rem preview harnesses and temp files out of the repository.
-"%GIT%" add index.html board.html goalies.html about.html assets data pipeline .github .gitignore README.md publish.bat run-pipeline.bat check-data.bat CNAME robots.txt sitemap.xml e572fee69d0c665a0fd3fed76d025d34.txt
+"%GIT%" add index.html board.html goalies.html about.html stats.html stats_template.html assets data pipeline .github .gitignore README.md publish.bat run-pipeline.bat check-data.bat CNAME robots.txt sitemap.xml e572fee69d0c665a0fd3fed76d025d34.txt
 "%GIT%" diff --cached --quiet
 if errorlevel 1 (
   rem Name the commit after what actually changed.

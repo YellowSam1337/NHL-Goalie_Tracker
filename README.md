@@ -59,6 +59,8 @@ appear.
 | `index.html` | The power rankings page (full season / last 30 days). The landing page. |
 | `board.html` | The league form board page (sortable detail table). |
 | `goalies.html` | The individual goalie stats page (tiles, shot maps, game logs). |
+| `stats.html` | Static, crawlable 2026-27 goalie stats leaderboard. Generated from `stats_template.html`. |
+| `stats_template.html` | Template for the generated stats page. |
 | `about.html` | Plain-language explanation of the data, xG model, rankings and accuracy checks. |
 | `robots.txt` | Crawler rules and the sitemap location. |
 | `sitemap.xml` | The pages search engines should index. |
@@ -96,6 +98,9 @@ come from the cache. Delete that folder to force a full re-download.
   volatility (std dev of per-game GSAA), and a per-start dot strip
 - **Workload** — shots and high-danger shots faced per 60 minutes, high-danger
   share, and his busiest night
+- **2026-27 NHL Goalie Stats** (its own page, linked in the footer) — a static,
+  crawlable table of every goalie with games, starts, save %, GAA, shots faced,
+  goals against, xGA, GSAA, GSAA/60 and quality-start rate.
 - **League form board** (its own page, reachable from the nav bar) — every goalie
   sorted by how far his last 4 games sit above or below his own baseline. Columns
   show the earlier-games baseline, the last 4 games, and the change for **SV%** and

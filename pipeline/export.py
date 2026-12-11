@@ -9,6 +9,7 @@ The site loads index.js first, then pulls one goalie file at a time. That
 keeps the page fast even with 100+ goalies.
 """
 
+import html
 import json
 import math
 import os
@@ -30,6 +31,87 @@ DB_PATH = os.path.join(ROOT, "data", "goalie.db")
 OUT_DIR = os.path.join(ROOT, "data")
 
 SEASON_LABELS = {"20262027": "2026-27"}
+
+SITE = "https://nhlgoalietracker.com"
+STATS_TEMPLATE = os.path.join(ROOT, "stats_template.html")
+STATS_PAGE = os.path.join(ROOT, "stats.html")
+SITEMAP = os.path.join(ROOT, "sitemap.xml")
+
+
+def _num(value, digits, signed=False):
+    if value is None:
+        return "—"
+    return f"{value:+.{digits}f}" if signed else f"{value:.{digits}f}"
+
+
+def _data(value, digits=4):
+    if value is None:
+        return ""
+    return f"{value:.{digits}f}"
+
+
+def write_stats_page(rows):
+    """Static, crawlable stats page. Generated on every export."""
+    now = datetime.now(timezone.utc)
+    generated = f"Data updated {now:%b} {now.day}, {now.year}, {now:%H:%M} UTC"
+    ordered = sorted(rows, key=lambda r: (
+        -r["gp"],
+        r["gsaa60"] is None,
+        -(r["gsaa60"] or 0),
+        r["name"],
+    ))
+
+    body = []
+    for r in ordered:
+        qs = r["qs"]
+        body.append(
+            f'<tr data-gp="{r["gp"]}" data-gs="{r["gs"]}" '
+            f'data-sv="{_data(r["sv"])}" data-gaa="{_data(r["gaa"])}" '
+            f'data-sa="{r["sa"]}" data-ga="{r["ga"]}" '
+            f'data-xga="{_data(r["xga"], 2)}" data-gsaa="{_data(r["gsaa"], 2)}" '
+            f'data-gsaa60="{_data(r["gsaa60"], 3)}" '
+            f'data-qs="{"" if qs is None else _data(qs)}">'
+            f'<td><a href="goalies.html?goalie={r["id"]}">{html.escape(r["name"])}</a></td>'
+            f'<td>{html.escape(r["team"] or "—")}</td>'
+            f'<td>{r["gp"]}</td><td>{r["gs"]}</td>'
+            f'<td>{_num(r["sv"], 3)}</td><td>{_num(r["gaa"], 2)}</td>'
+            f'<td>{r["sa"]}</td><td>{r["ga"]}</td>'
+            f'<td>{_num(r["xga"], 1)}</td><td>{_num(r["gsaa"], 1, True)}</td>'
+            f'<td>{_num(r["gsaa60"], 2, True)}</td>'
+            f'<td>{"" if qs is None else str(round(qs * 100)) + "%"}</td>'
+            "</tr>"
+        )
+
+    with open(STATS_TEMPLATE, encoding="utf-8") as fh:
+        page = fh.read()
+    page = page.replace("{{GENERATED}}", generated)
+    page = page.replace("<!-- STATS_ROWS -->", "\n".join(body))
+    with open(STATS_PAGE, "w", encoding="utf-8") as fh:
+        fh.write(page)
+
+
+def write_sitemap():
+    """Refresh lastmod daily and include every indexable page."""
+    today = datetime.now(timezone.utc).date().isoformat()
+    pages = [
+        ("/", "1.0", "daily"),
+        ("/stats.html", "0.9", "daily"),
+        ("/board.html", "0.9", "daily"),
+        ("/goalies.html", "0.9", "daily"),
+        ("/about.html", "0.5", "monthly"),
+    ]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, priority, freq in pages:
+        lines.append("  <url>")
+        lines.append(f"    <loc>{SITE}{path}</loc>")
+        lines.append(f"    <lastmod>{today}</lastmod>")
+        lines.append(f"    <changefreq>{freq}</changefreq>")
+        lines.append(f"    <priority>{priority}</priority>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    with open(SITEMAP, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
 
 
 def write_js(path, content):
@@ -277,6 +359,7 @@ def main():
     print(f"Exporting {len(goalie_ids)} goalies...")
 
     index = []
+    stats_rows = []
     total_files = 0
 
     for gid in goalie_ids:
@@ -445,6 +528,26 @@ def main():
                        for s in seasons.values() for g in s["games"])
         so_ga = sum((g.get("so") or {}).get("ga", 0)
                     for s in seasons.values() for g in s["games"])
+        season_gs = sum(1 for s in seasons.values() for g in s["games"] if g.get("started"))
+        season_sa = sum(g.get("sa") or 0 for s in seasons.values() for g in s["games"])
+        season_saves = sum(g.get("saves") or 0 for s in seasons.values() for g in s["games"])
+        season_toi = sum(g.get("toi") or 0 for s in seasons.values() for g in s["games"])
+        season_gsaa = season_xga - season_ga
+        stats_rows.append({
+            "id": gid,
+            "name": name,
+            "team": team,
+            "gp": games_count,
+            "gs": season_gs,
+            "sv": (season_saves / season_sa) if season_sa else None,
+            "gaa": (season_ga * 60.0 / season_toi) if season_toi else None,
+            "sa": season_sa,
+            "ga": season_ga,
+            "xga": season_xga,
+            "gsaa": season_gsaa,
+            "gsaa60": (season_gsaa * 60.0 / season_toi) if season_toi else None,
+            "qs": cons.get("qs") if cons else None,
+        })
         index.append({
             "id": gid,
             "name": name,
@@ -488,7 +591,10 @@ def main():
         + ";\n",
     )
 
-    print(f"Done. Wrote data/index.js and {total_files} goalie files.")
+    write_stats_page(stats_rows)
+    write_sitemap()
+
+    print(f"Done. Wrote data/index.js, stats.html, sitemap.xml and {total_files} goalie files.")
     conn.close()
 
 

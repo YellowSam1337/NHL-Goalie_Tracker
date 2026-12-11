@@ -62,7 +62,7 @@ jobs:
 
           # Only the files the website actually serves. goalie.db is a local
           # build artifact; committing it daily would bloat the repository.
-          git add data/index.js data/goalie-*.js index.html board.html goalies.html about.html assets robots.txt sitemap.xml
+          git add data/index.js data/goalie-*.js index.html board.html goalies.html about.html stats.html stats_template.html assets robots.txt sitemap.xml
 
           if git diff --cached --quiet; then
             echo "No changes to publish."

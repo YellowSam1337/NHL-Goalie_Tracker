@@ -198,6 +198,17 @@
   .team-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
   .score-cell { font-weight: 700; font-size: 15px; }
   .rank-scroll { max-height: 620px; }
+  /* static season stats page */
+  #statsTable { font-size: 13.5px; }
+  #statsTable th:first-child, #statsTable td:first-child {
+    text-align: left; white-space: nowrap;
+  }
+  #statsTable th:nth-child(2), #statsTable td:nth-child(2) { text-align: left; }
+  #statsTable th:nth-child(n+3), #statsTable td:nth-child(n+3) { text-align: right; }
+  #statsTable td, #statsTable th { padding: 7px 10px; }
+  #statsTable td a { color: inherit; text-decoration: none; }
+  #statsTable td a:hover { text-decoration: underline; }
+  .stats-scroll { max-height: 620px; }
   @media (max-width: 950px) {
     #rankTable td, #rankTable th { padding: 7px 6px; }
   }
@@ -283,6 +294,22 @@
     .scroll-box.game-scroll::-webkit-scrollbar-track {
       background: var(--card-2); border-radius: 4px;
     }
+    .scroll-box.stats-scroll {
+      max-height: 65vh;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) var(--card-2);
+    }
+    .scroll-box.stats-scroll::-webkit-scrollbar { width: 8px; }
+    .scroll-box.stats-scroll::-webkit-scrollbar-thumb {
+      background: var(--line); border-radius: 4px;
+    }
+    .scroll-box.stats-scroll::-webkit-scrollbar-track {
+      background: var(--card-2); border-radius: 4px;
+    }
+    #statsTable { font-size: 13px; }
+    #statsTable td, #statsTable th { padding: 7px 6px; }
     /* The chart itself shrinks on phones; scale its dots and labels back up
        so they stay legible. */
     .cons-strip circle { transform-box: fill-box; transform-origin: center; transform: scale(1.8); }
