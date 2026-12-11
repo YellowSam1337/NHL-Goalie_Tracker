@@ -7,6 +7,7 @@
     --text: #17140f;
     --muted: #363028;
     --accent: #105026;
+    --brand: #7A5A1F;
     --accent-2: #1d1a15;
     --bad: #8b2018;
   }
@@ -22,8 +23,13 @@
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.3px; display: flex; align-items: center; gap: 9px; }
-  h1 span { color: var(--accent); }
-  .brand-mark { width: 34px; height: 34px; flex: 0 0 auto; display: block; }
+  h1 span { color: var(--brand); }
+  .brand-mark {
+    width: 34px; height: 34px; flex: 0 0 auto; display: flex;
+    align-items: center; justify-content: center; border-radius: 50%;
+    background: var(--brand);
+  }
+  .brand-mark img { height: 66%; width: auto; display: block; }
   .stamp { font-size: 12px; color: var(--muted); }
 
   .controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0 18px; }
