@@ -80,5 +80,5 @@ jobs:
           sleep 75
           curl -sS -X POST "https://api.indexnow.org/indexnow" \
             -H "Content-Type: application/json" \
-            --data '{"host":"nhlgoalietracker.com","key":"e572fee69d0c665a0fd3fed76d025d34","keyLocation":"https://nhlgoalietracker.com/e572fee69d0c665a0fd3fed76d025d34.txt","urlList":["https://nhlgoalietracker.com/","https://nhlgoalietracker.com/board.html","https://nhlgoalietracker.com/goalies.html","https://nhlgoalietracker.com/about.html"]}' \
+            --data '{"host":"nhlgoalietracker.com","key":"e572fee69d0c665a0fd3fed76d025d34","keyLocation":"https://nhlgoalietracker.com/e572fee69d0c665a0fd3fed76d025d34.txt","urlList":["https://nhlgoalietracker.com/","https://nhlgoalietracker.com/stats.html","https://nhlgoalietracker.com/board.html","https://nhlgoalietracker.com/goalies.html","https://nhlgoalietracker.com/about.html"]}' \
             || echo "IndexNow ping skipped"
