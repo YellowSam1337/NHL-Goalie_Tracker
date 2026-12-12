@@ -53,6 +53,11 @@
   <div class="tiles" id="tiles"></div>
 
   <div class="card">
+    <h2>Personal</h2>
+    <div class="personal-grid" id="personal"></div>
+  </div>
+
+  <div class="card">
     <h2>Home / away splits</h2>
     <div class="table-scroll">
       <table id="splits">
@@ -257,6 +262,28 @@ const num = (n) => (n == null || isNaN(n)) ? '—' : String(n);
 const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
 ));
+
+function ordinal(n) {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return n + 'th';
+  return n + (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+}
+
+function ageFrom(value) {
+  const d = new Date(value + 'T00:00:00');
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  return age;
+}
+
+function formatBirthDate(value) {
+  const d = new Date(value + 'T00:00:00');
+  if (isNaN(d.getTime())) return value;
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
 
 function resultLabel(g) {
   if (!g.decision) return 'No decision';
@@ -498,6 +525,60 @@ function renderWho() {
       <div class="name">${escapeHtml(g.name)}</div>
       <div class="meta">${escapeHtml(bits)}</div>
     </div>`;
+}
+
+/* ---------- personal info ---------- */
+function renderPersonal() {
+  const p = goalieMeta().personal || {};
+
+  const age = p.birthDate ? ageFrom(p.birthDate) : null;
+  const born = p.birthDate
+    ? formatBirthDate(p.birthDate) + (age == null ? '' : ` (age ${age})`)
+    : '—';
+
+  const place = [p.birthCity, p.birthState, p.birthCountry]
+    .filter(Boolean).join(', ') || '—';
+
+  const height = p.heightIn == null
+    ? '—'
+    : `${Math.floor(p.heightIn / 12)}'${p.heightIn % 12}"`
+      + (p.heightCm == null ? '' : ` (${p.heightCm} cm)`);
+
+  const weight = p.weightLb == null
+    ? '—'
+    : `${p.weightLb} lb` + (p.weightKg == null ? '' : ` (${p.weightKg} kg)`);
+
+  const catches = p.catches === 'L' ? 'Left'
+    : p.catches === 'R' ? 'Right' : (p.catches || '—');
+
+  let draft = '—';
+  if (p.draftYear) {
+    const parts = [String(p.draftYear), p.draftTeam];
+    if (p.draftRound && p.draftOverall) {
+      parts.push(`Round ${p.draftRound}, ${ordinal(p.draftOverall)} overall`);
+    } else if (p.draftOverall) {
+      parts.push(`${ordinal(p.draftOverall)} overall`);
+    } else if (p.draftRound) {
+      parts.push(`Round ${p.draftRound}`);
+    }
+    draft = parts.filter(Boolean).join(' · ');
+  } else if (p.birthDate) {
+    draft = 'Undrafted';
+  }
+
+  const items = [
+    ['Born', born],
+    ['Birthplace', place],
+    ['Height', height],
+    ['Weight', weight],
+    ['Catches', catches],
+    ['Draft', draft],
+  ];
+
+  $('personal').innerHTML = items.map(([k, v]) =>
+    `<div class="personal-item"><div class="k">${k}</div>`
+    + `<div class="v">${escapeHtml(v)}</div></div>`
+  ).join('');
 }
 
 /* ---------- consistency ---------- */
@@ -952,6 +1033,7 @@ async function render() {
   const id = state.goalieId;
 
   renderWho();
+  renderPersonal();
   renderForm(goalieMeta().form);
   $('tiles').innerHTML = '<div class="empty">Loading…</div>';
   $('consistencyBody').innerHTML = '<div class="empty">Loading…</div>';

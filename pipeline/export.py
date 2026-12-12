@@ -32,6 +32,22 @@ OUT_DIR = os.path.join(ROOT, "data")
 
 SEASON_LABELS = {"20262027": "2026-27"}
 
+COUNTRY_NAMES = {
+    "CAN": "Canada", "USA": "United States", "SWE": "Sweden", "RUS": "Russia",
+    "FIN": "Finland", "CZE": "Czechia", "CHE": "Switzerland", "BLR": "Belarus",
+    "DEU": "Germany", "SVK": "Slovakia", "LVA": "Latvia", "AUT": "Austria",
+    "DNK": "Denmark", "NOR": "Norway", "FRA": "France", "AUS": "Australia",
+    "GBR": "United Kingdom", "SVN": "Slovenia", "POL": "Poland", "HUN": "Hungary",
+    "ITA": "Italy", "KAZ": "Kazakhstan", "UKR": "Ukraine", "JPN": "Japan",
+    "KOR": "South Korea", "CHN": "China", "NLD": "Netherlands", "BEL": "Belgium",
+    "EST": "Estonia", "LTU": "Lithuania", "CRO": "Croatia", "SRB": "Serbia",
+    "ROU": "Romania", "BGR": "Bulgaria", "ESP": "Spain", "PRT": "Portugal",
+    "TUR": "Türkiye", "ISR": "Israel", "MEX": "Mexico", "BRA": "Brazil",
+    "ARG": "Argentina", "ZAF": "South Africa", "NZL": "New Zealand",
+    "IRL": "Ireland", "ISL": "Iceland", "LUX": "Luxembourg", "GEO": "Georgia",
+    "ARM": "Armenia", "AZE": "Azerbaijan", "UZB": "Uzbekistan",
+}
+
 SITE = "https://nhlgoalietracker.com"
 STATS_TEMPLATE = os.path.join(ROOT, "stats_template.html")
 STATS_PAGE = os.path.join(ROOT, "stats.html")
@@ -48,6 +64,17 @@ def _data(value, digits=4):
     if value is None:
         return ""
     return f"{value:.{digits}f}"
+
+
+def _localized(value):
+    """NHL name fields are sometimes plain strings, sometimes {default: ...}."""
+    if isinstance(value, dict):
+        return value.get("default") or ""
+    return value or ""
+
+
+def _country_name(code):
+    return COUNTRY_NAMES.get(code or "", code or "")
 
 
 def write_stats_page(rows):
@@ -376,7 +403,7 @@ def main():
         if not appearances:
             continue
 
-        # Full name / headshot from the player landing page (cached).
+        # Full name / headshot / personal details from the player landing page.
         try:
             landing = player_landing(gid)
             first = (landing.get("firstName") or {}).get("default", "")
@@ -384,8 +411,25 @@ def main():
             name = f"{first} {last}".strip() or f"Goalie {gid}"
             headshot = landing.get("headshot")
             number = landing.get("sweaterNumber")
+            draft = landing.get("draftDetails") or {}
+            personal = {
+                "birthDate": landing.get("birthDate"),
+                "birthCity": _localized(landing.get("birthCity")),
+                "birthState": _localized(landing.get("birthStateProvince")),
+                "birthCountry": _country_name(landing.get("birthCountry")),
+                "heightIn": landing.get("heightInInches"),
+                "heightCm": landing.get("heightInCentimeters"),
+                "weightLb": landing.get("weightInPounds"),
+                "weightKg": landing.get("weightInKilograms"),
+                "catches": landing.get("shootsCatches"),
+                "draftYear": draft.get("year"),
+                "draftTeam": draft.get("teamAbbrev"),
+                "draftRound": draft.get("round"),
+                "draftOverall": draft.get("overallPick"),
+            }
         except Exception:
             name, headshot, number = f"Goalie {gid}", None, None
+            personal = None
 
         # Most recent team is the one to display.
         team = appearances[-1]["team_abbrev"]
@@ -569,6 +613,7 @@ def main():
             "team": team,
             "number": number,
             "headshot": headshot,
+            "personal": personal,
             "gp": games_count,
             "shots": shots_count,
             "xga": round(season_xga, 1),

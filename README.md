@@ -88,6 +88,8 @@ come from the cache. Delete that folder to force a full re-download.
 - **Summary tiles:** games played, games started, record, save %, GAA,
   shots faced, goals against (shootouts excluded), expected goals against (xGA),
   goals saved above expected (GSAA), shutouts, times pulled
+- **Personal** — date of birth and age, birthplace, height and weight in both
+  imperial and metric, catching hand, and draft details
 - **Home / away splits** — the same line for home games, road games, and the total
 - **Overtime & shootout** — appearances and **OTW/OTL** records in the
   5-minute 3-on-3 overtime, plus **SOW/SOL** records and a **shootout save %**
