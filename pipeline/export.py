@@ -54,31 +54,21 @@ def write_stats_page(rows):
     """Static, crawlable stats page. Generated on every export."""
     now = datetime.now(timezone.utc)
     generated = f"Data updated {now:%b} {now.day}, {now.year}, {now:%H:%M} UTC"
-    ordered = sorted(rows, key=lambda r: (
-        -r["gp"],
-        r["gsaa60"] is None,
-        -(r["gsaa60"] or 0),
-        r["name"],
-    ))
+    ordered = sorted(rows, key=lambda r: (-r["gp"], r["name"]))
 
     body = []
     for r in ordered:
-        qs = r["qs"]
         body.append(
             f'<tr data-gp="{r["gp"]}" data-gs="{r["gs"]}" '
-            f'data-sv="{_data(r["sv"])}" data-gaa="{_data(r["gaa"])}" '
-            f'data-sa="{r["sa"]}" data-ga="{r["ga"]}" '
-            f'data-xga="{_data(r["xga"], 2)}" data-gsaa="{_data(r["gsaa"], 2)}" '
-            f'data-gsaa60="{_data(r["gsaa60"], 3)}" '
-            f'data-qs="{"" if qs is None else _data(qs)}">'
+            f'data-w="{r["w"]}" data-l="{r["l"]}" data-otl="{r["otl"]}" '
+            f'data-gaa="{_data(r["gaa"])}" data-sv="{_data(r["sv"])}" '
+            f'data-ga="{r["ga"]}" data-sa="{r["sa"]}">'
             f'<td><a href="goalies.html?goalie={r["id"]}">{html.escape(r["name"])}</a></td>'
             f'<td>{html.escape(r["team"] or "—")}</td>'
             f'<td>{r["gp"]}</td><td>{r["gs"]}</td>'
-            f'<td>{_num(r["sv"], 3)}</td><td>{_num(r["gaa"], 2)}</td>'
-            f'<td>{r["sa"]}</td><td>{r["ga"]}</td>'
-            f'<td>{_num(r["xga"], 1)}</td><td>{_num(r["gsaa"], 1, True)}</td>'
-            f'<td>{_num(r["gsaa60"], 2, True)}</td>'
-            f'<td>{"" if qs is None else str(round(qs * 100)) + "%"}</td>'
+            f'<td>{r["w"]}</td><td>{r["l"]}</td><td>{r["otl"]}</td>'
+            f'<td>{_num(r["gaa"], 2)}</td><td>{_num(r["sv"], 3)}</td>'
+            f'<td>{r["ga"]}</td><td>{r["sa"]}</td>'
             "</tr>"
         )
 
@@ -529,24 +519,28 @@ def main():
         so_ga = sum((g.get("so") or {}).get("ga", 0)
                     for s in seasons.values() for g in s["games"])
         season_gs = sum(1 for s in seasons.values() for g in s["games"] if g.get("started"))
+        season_w = sum(1 for s in seasons.values() for g in s["games"]
+                       if g.get("decision") == "W")
+        season_l = sum(1 for s in seasons.values() for g in s["games"]
+                       if g.get("decision") == "L")
+        season_otl = sum(1 for s in seasons.values() for g in s["games"]
+                         if g.get("decision") == "O")
         season_sa = sum(g.get("sa") or 0 for s in seasons.values() for g in s["games"])
         season_saves = sum(g.get("saves") or 0 for s in seasons.values() for g in s["games"])
         season_toi = sum(g.get("toi") or 0 for s in seasons.values() for g in s["games"])
-        season_gsaa = season_xga - season_ga
         stats_rows.append({
             "id": gid,
             "name": name,
             "team": team,
             "gp": games_count,
             "gs": season_gs,
+            "w": season_w,
+            "l": season_l,
+            "otl": season_otl,
             "sv": (season_saves / season_sa) if season_sa else None,
             "gaa": (season_ga * 60.0 / season_toi) if season_toi else None,
             "sa": season_sa,
             "ga": season_ga,
-            "xga": season_xga,
-            "gsaa": season_gsaa,
-            "gsaa60": (season_gsaa * 60.0 / season_toi) if season_toi else None,
-            "qs": cons.get("qs") if cons else None,
         })
         index.append({
             "id": gid,

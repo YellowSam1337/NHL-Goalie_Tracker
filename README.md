@@ -98,9 +98,9 @@ come from the cache. Delete that folder to force a full re-download.
   volatility (std dev of per-game GSAA), and a per-start dot strip
 - **Workload** — shots and high-danger shots faced per 60 minutes, high-danger
   share, and his busiest night
-- **2026-27 NHL Goalie Stats** (its own page, linked in the footer) — a static,
-  crawlable table of every goalie with games, starts, save %, GAA, shots faced,
-  goals against, xGA, GSAA, GSAA/60 and quality-start rate.
+- **2026-27 NHL Goalie Stats** (its own page in the nav bar) — a static, crawlable
+  sortable table of every goalie with games, starts, wins, losses, overtime losses,
+  GAA, save %, goals against and shots faced.
 - **League form board** (its own page, reachable from the nav bar) — every goalie
   sorted by how far his last 4 games sit above or below his own baseline. Columns
   show the earlier-games baseline, the last 4 games, and the change for **SV%** and

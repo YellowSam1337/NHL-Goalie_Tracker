@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026-27 NHL Goalie Stats — SV%, GAA &amp; GSAA | NHL Goalie Tracker</title>
-<meta name="description" content="2026-27 NHL goalie stats for every goalie: games, starts, save percentage, GAA, shots faced, goals against, expected goals against, GSAA and quality starts.">
+<title>2026-27 NHL Goalie Stats — W, L, OTL, GAA &amp; SV% | NHL Goalie Tracker</title>
+<meta name="description" content="2026-27 NHL goalie stats for every goalie: games, starts, wins, losses, overtime losses, GAA, save percentage, goals against and shots faced.">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:image" content="https://nhlgoalietracker.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NHL Goalie Tracker — 2026-27 goalie stats, xG and GSAA">
+<meta property="og:image:alt" content="NHL Goalie Tracker — 2026-27 NHL goalie stats">
 <meta name="twitter:image" content="https://nhlgoalietracker.com/assets/og.png">
 <link rel="canonical" href="https://nhlgoalietracker.com/stats.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NHL Goalie Tracker">
 <meta property="og:title" content="2026-27 NHL Goalie Stats">
-<meta property="og:description" content="Every 2026-27 NHL goalie with games, starts, SV%, GAA, xGA, GSAA and quality-start rate.">
+<meta property="og:description" content="2026-27 NHL goalie stats: games, starts, record, GAA, save percentage, goals against and shots faced.">
 <meta property="og:url" content="https://nhlgoalietracker.com/stats.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -33,6 +33,7 @@
 
   <nav class="nav">
     <a href="index.html">Power Rankings</a>
+    <a href="stats.html" class="active" aria-current="page">Season Stats</a>
     <a href="board.html">League Form Board</a>
     <a href="goalies.html">Individual Goalie Stats</a>
   </nav>
@@ -40,8 +41,8 @@
   <div class="card" style="margin-top:18px">
     <h2>2026-27 NHL Goalie Stats</h2>
     <p class="rank-lede">Every goalie who has appeared in the 2026-27 NHL regular season, with games,
-      starts, save percentage, GAA, shots faced, goals against, expected goals against, GSAA and
-      quality-start rate. Updated automatically every morning.</p>
+      starts, wins, losses, overtime losses, GAA, save percentage, goals against and shots faced.
+      Updated automatically every morning.</p>
     <div class="table-scroll scroll-box sticky-col stats-scroll">
       <table id="statsTable">
         <thead>
@@ -50,14 +51,13 @@
             <th>Team</th>
             <th data-sort="gp">GP</th>
             <th data-sort="gs">GS</th>
-            <th data-sort="sv">SV%</th>
+            <th data-sort="w">W</th>
+            <th data-sort="l">L</th>
+            <th data-sort="otl">OTL</th>
             <th data-sort="gaa">GAA</th>
-            <th data-sort="sa">SA</th>
+            <th data-sort="sv">SV%</th>
             <th data-sort="ga">GA</th>
-            <th data-sort="xga">xGA</th>
-            <th data-sort="gsaa">GSAA</th>
-            <th data-sort="gsaa60">GSAA/60</th>
-            <th data-sort="qs">QS%</th>
+            <th data-sort="sa">Shots</th>
           </tr>
         </thead>
         <tbody>
@@ -66,12 +66,12 @@
       </table>
     </div>
     <div class="swipe-note">Swipe sideways for the rest of the columns.</div>
-    <div class="sub">SV% is shown as a decimal (0.892). GSAA = expected goals against minus goals
-      against; shootouts are excluded. Click a column header to sort.</div>
+    <div class="sub">SV% is shown as a decimal (0.892). GA = goals against; Shots = shots faced.
+      Shootouts are excluded. Click a column header to sort.</div>
   </div>
 
   <footer>
-    Data: NHL Public API. Not affiliated with the NHL. · <a href="stats.html">Season stats</a> · <a href="about.html">About &amp; methodology</a>
+    Data: NHL Public API. Not affiliated with the NHL. · <a href="about.html">About &amp; methodology</a>
   </footer>
 </div>
 
@@ -79,7 +79,7 @@
 const statsTable = document.getElementById('statsTable');
 const statsBody = statsTable.querySelector('tbody');
 const statsState = { key: 'gp', dir: -1 };
-const descendingFirst = new Set(['gp', 'sv', 'gsaa', 'gsaa60', 'qs']);
+const descendingFirst = new Set(['gp', 'gs', 'w', 'l', 'otl', 'sv', 'ga', 'sa']);
 
 function statsValue(row, key) {
   const raw = row.dataset[key];
