@@ -41,19 +41,19 @@
   }
   select:focus { border-color: var(--accent-2); }
 
-  .who { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .who { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
   .who img {
     width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
     background: var(--card-2); border: 2px solid var(--line);
   }
+  .who-main { flex: 0 0 auto; }
   .who .name { font-size: 18px; font-weight: 650; }
   .who .meta { font-size: 13px; color: var(--muted); }
-  .personal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .personal-item { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
-  .personal-item .k {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);
+  .who-personal {
+    flex: 1 1 440px; margin-left: 18px;
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
   }
-  .personal-item .v { font-size: 13px; font-weight: 600; margin-top: 2px; line-height: 1.35; }
+
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
   .tile {
@@ -271,10 +271,10 @@
     .stats-head { align-items: flex-start; }
     .season-pick { width: 100%; }
     .season-pick select { width: auto; min-width: 0; flex: 1 1 auto; padding: 8px 10px; font-size: 14px; }
-    .personal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .who { gap: 10px; margin-bottom: 12px; }
     .who img { width: 46px; height: 46px; }
     .who .name { font-size: 16px; }
+    .who-personal { flex-basis: 100%; margin-left: 0; font-size: 12px; }
     .tiles { gap: 8px; }
     .tile { padding: 10px 12px; }
     .tile .v { font-size: 23px; }

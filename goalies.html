@@ -53,11 +53,6 @@
   <div class="tiles" id="tiles"></div>
 
   <div class="card">
-    <h2>Personal</h2>
-    <div class="personal-grid" id="personal"></div>
-  </div>
-
-  <div class="card">
     <h2>Home / away splits</h2>
     <div class="table-scroll">
       <table id="splits">
@@ -513,6 +508,50 @@ function renderOvertime(games) {
 }
 
 /* ---------- who header ---------- */
+function personalLines(p) {
+  const age = p.birthDate ? ageFrom(p.birthDate) : null;
+  const born = p.birthDate
+    ? `Born ${formatBirthDate(p.birthDate)}` + (age == null ? '' : ` (age ${age})`)
+    : '';
+  const place = [p.birthCity, p.birthState, p.birthCountry]
+    .filter(Boolean).join(', ');
+  const line1 = [born, place ? `in ${place}` : ''].filter(Boolean).join(' ');
+
+  const height = p.heightIn == null
+    ? ''
+    : `${Math.floor(p.heightIn / 12)}'${p.heightIn % 12}"`
+      + (p.heightCm == null ? '' : ` (${p.heightCm} cm)`);
+  const weight = p.weightLb == null
+    ? ''
+    : `${p.weightLb} lb` + (p.weightKg == null ? '' : ` (${p.weightKg} kg)`);
+  const catches = p.catches === 'L' ? 'left'
+    : p.catches === 'R' ? 'right' : '';
+
+  let draft = '';
+  if (p.draftYear) {
+    draft = `Drafted ${p.draftYear}`;
+    if (p.draftTeam) draft += ` by ${p.draftTeam}`;
+    if (p.draftRound && p.draftOverall) {
+      draft += ` (Round ${p.draftRound}, ${ordinal(p.draftOverall)} overall)`;
+    } else if (p.draftOverall) {
+      draft += ` (${ordinal(p.draftOverall)} overall)`;
+    } else if (p.draftRound) {
+      draft += ` (Round ${p.draftRound})`;
+    }
+  } else if (p.birthDate) {
+    draft = 'Undrafted';
+  }
+
+  const line2 = [
+    height,
+    weight,
+    catches ? `Catches ${catches}` : '',
+    draft,
+  ].filter(Boolean).join(' · ');
+
+  return [line1, line2].filter(Boolean);
+}
+
 function renderWho() {
   const g = goalieMeta();
   document.title = g.name + ' — ' + state.season + ' Stats | NHL Goalie Tracker';
@@ -520,65 +559,14 @@ function renderWho() {
     ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
     : '';
   const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' · ');
+  const personal = personalLines(g.personal || {})
+    .map((line) => `<div>${escapeHtml(line)}</div>`).join('');
   $('who').innerHTML = `${img}
-    <div>
+    <div class="who-main">
       <div class="name">${escapeHtml(g.name)}</div>
       <div class="meta">${escapeHtml(bits)}</div>
-    </div>`;
-}
-
-/* ---------- personal info ---------- */
-function renderPersonal() {
-  const p = goalieMeta().personal || {};
-
-  const age = p.birthDate ? ageFrom(p.birthDate) : null;
-  const born = p.birthDate
-    ? formatBirthDate(p.birthDate) + (age == null ? '' : ` (age ${age})`)
-    : '—';
-
-  const place = [p.birthCity, p.birthState, p.birthCountry]
-    .filter(Boolean).join(', ') || '—';
-
-  const height = p.heightIn == null
-    ? '—'
-    : `${Math.floor(p.heightIn / 12)}'${p.heightIn % 12}"`
-      + (p.heightCm == null ? '' : ` (${p.heightCm} cm)`);
-
-  const weight = p.weightLb == null
-    ? '—'
-    : `${p.weightLb} lb` + (p.weightKg == null ? '' : ` (${p.weightKg} kg)`);
-
-  const catches = p.catches === 'L' ? 'Left'
-    : p.catches === 'R' ? 'Right' : (p.catches || '—');
-
-  let draft = '—';
-  if (p.draftYear) {
-    const parts = [String(p.draftYear), p.draftTeam];
-    if (p.draftRound && p.draftOverall) {
-      parts.push(`Round ${p.draftRound}, ${ordinal(p.draftOverall)} overall`);
-    } else if (p.draftOverall) {
-      parts.push(`${ordinal(p.draftOverall)} overall`);
-    } else if (p.draftRound) {
-      parts.push(`Round ${p.draftRound}`);
-    }
-    draft = parts.filter(Boolean).join(' · ');
-  } else if (p.birthDate) {
-    draft = 'Undrafted';
-  }
-
-  const items = [
-    ['Born', born],
-    ['Birthplace', place],
-    ['Height', height],
-    ['Weight', weight],
-    ['Catches', catches],
-    ['Draft', draft],
-  ];
-
-  $('personal').innerHTML = items.map(([k, v]) =>
-    `<div class="personal-item"><div class="k">${k}</div>`
-    + `<div class="v">${escapeHtml(v)}</div></div>`
-  ).join('');
+    </div>
+    <div class="who-personal">${personal}</div>`;
 }
 
 /* ---------- consistency ---------- */
@@ -1033,7 +1021,6 @@ async function render() {
   const id = state.goalieId;
 
   renderWho();
-  renderPersonal();
   renderForm(goalieMeta().form);
   $('tiles').innerHTML = '<div class="empty">Loading…</div>';
   $('consistencyBody').innerHTML = '<div class="empty">Loading…</div>';
