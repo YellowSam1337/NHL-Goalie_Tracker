@@ -39,10 +39,13 @@
   </nav>
 
   <div class="card" style="margin-top:18px">
-    <h2>2026-27 NHL Goalie Stats</h2>
-    <p class="rank-lede">Every goalie who has appeared in the 2026-27 NHL regular season, with games,
-      starts, wins, losses, overtime losses, GAA, save percentage, goals against and shots faced.
-      Updated automatically every morning.</p>
+    <div class="rank-head stats-head">
+      <h2>Season Stats</h2>
+      <label class="season-pick" for="statsSeason">
+        <span>Season</span>
+        <select id="statsSeason" aria-label="Season">{{SEASON_OPTIONS}}</select>
+      </label>
+    </div>
     <div class="table-scroll scroll-box sticky-col stats-scroll">
       <table id="statsTable">
         <thead>
@@ -78,8 +81,10 @@
 <script>
 const statsTable = document.getElementById('statsTable');
 const statsBody = statsTable.querySelector('tbody');
+const seasonSelect = document.getElementById('statsSeason');
 const statsState = { key: 'gp', dir: -1 };
 const descendingFirst = new Set(['gp', 'gs', 'w', 'l', 'otl', 'sv', 'ga', 'sa']);
+let statsSeason = seasonSelect.value;
 
 function statsValue(row, key) {
   const raw = row.dataset[key];
@@ -101,7 +106,10 @@ function sortStats() {
     if (av === bv) return a.children[0].innerText.localeCompare(b.children[0].innerText);
     return av < bv ? -dir : dir;
   });
-  rows.forEach((row) => statsBody.appendChild(row));
+  rows.forEach((row) => {
+    statsBody.appendChild(row);
+    row.hidden = row.dataset.season !== statsSeason;
+  });
   statsTable.querySelectorAll('thead th').forEach((th) => {
     const active = th.dataset.sort === key;
     th.classList.toggle('sorted', active);
@@ -130,6 +138,11 @@ statsTable.querySelectorAll('thead th[data-sort]').forEach((th) => {
       activate();
     }
   });
+});
+
+seasonSelect.addEventListener('change', () => {
+  statsSeason = seasonSelect.value;
+  sortStats();
 });
 
 sortStats();

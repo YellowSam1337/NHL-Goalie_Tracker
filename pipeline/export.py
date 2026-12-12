@@ -54,12 +54,27 @@ def write_stats_page(rows):
     """Static, crawlable stats page. Generated on every export."""
     now = datetime.now(timezone.utc)
     generated = f"Data updated {now:%b} {now.day}, {now.year}, {now:%H:%M} UTC"
-    ordered = sorted(rows, key=lambda r: (-r["gp"], r["name"]))
+    labels = list(SEASON_LABELS.values())
+    latest = labels[-1]
+    season_order = {label: i for i, label in enumerate(labels)}
+    ordered = sorted(rows, key=lambda r: (
+        -season_order.get(r["season"], 0),
+        -r["gp"],
+        r["name"],
+    ))
+
+    options = []
+    for label in reversed(labels):
+        selected = " selected" if label == latest else ""
+        options.append(
+            f'<option value="{html.escape(label)}"{selected}>{html.escape(label)}</option>'
+        )
 
     body = []
     for r in ordered:
         body.append(
-            f'<tr data-gp="{r["gp"]}" data-gs="{r["gs"]}" '
+            f'<tr data-season="{html.escape(r["season"])}" '
+            f'data-gp="{r["gp"]}" data-gs="{r["gs"]}" '
             f'data-w="{r["w"]}" data-l="{r["l"]}" data-otl="{r["otl"]}" '
             f'data-gaa="{_data(r["gaa"])}" data-sv="{_data(r["sv"])}" '
             f'data-ga="{r["ga"]}" data-sa="{r["sa"]}">'
@@ -75,6 +90,7 @@ def write_stats_page(rows):
     with open(STATS_TEMPLATE, encoding="utf-8") as fh:
         page = fh.read()
     page = page.replace("{{GENERATED}}", generated)
+    page = page.replace("{{SEASON_OPTIONS}}", "\n".join(options))
     page = page.replace("<!-- STATS_ROWS -->", "\n".join(body))
     with open(STATS_PAGE, "w", encoding="utf-8") as fh:
         fh.write(page)
@@ -375,12 +391,14 @@ def main():
         team = appearances[-1]["team_abbrev"]
 
         seasons = {}
+        season_teams = {}
         last_games, last_shots = [], []
         for season_key, label in SEASON_LABELS.items():
             games = []
             for r in appearances:
                 if r["season"] != season_key:
                     continue
+                season_teams[label] = r["team_abbrev"]
                 games.append({
                     "gameId": r["game_id"],
                     "date": r["game_date"],
@@ -518,30 +536,33 @@ def main():
                        for s in seasons.values() for g in s["games"])
         so_ga = sum((g.get("so") or {}).get("ga", 0)
                     for s in seasons.values() for g in s["games"])
-        season_gs = sum(1 for s in seasons.values() for g in s["games"] if g.get("started"))
-        season_w = sum(1 for s in seasons.values() for g in s["games"]
-                       if g.get("decision") == "W")
-        season_l = sum(1 for s in seasons.values() for g in s["games"]
-                       if g.get("decision") == "L")
-        season_otl = sum(1 for s in seasons.values() for g in s["games"]
-                         if g.get("decision") == "O")
-        season_sa = sum(g.get("sa") or 0 for s in seasons.values() for g in s["games"])
-        season_saves = sum(g.get("saves") or 0 for s in seasons.values() for g in s["games"])
-        season_toi = sum(g.get("toi") or 0 for s in seasons.values() for g in s["games"])
-        stats_rows.append({
-            "id": gid,
-            "name": name,
-            "team": team,
-            "gp": games_count,
-            "gs": season_gs,
-            "w": season_w,
-            "l": season_l,
-            "otl": season_otl,
-            "sv": (season_saves / season_sa) if season_sa else None,
-            "gaa": (season_ga * 60.0 / season_toi) if season_toi else None,
-            "sa": season_sa,
-            "ga": season_ga,
-        })
+        # One stats row per season so the season picker can switch between
+        # them. With a single season this is the same table it has always been.
+        for label, season_data in seasons.items():
+            sgames = season_data["games"]
+            s_gs = sum(1 for g in sgames if g.get("started"))
+            s_w = sum(1 for g in sgames if g.get("decision") == "W")
+            s_l = sum(1 for g in sgames if g.get("decision") == "L")
+            s_otl = sum(1 for g in sgames if g.get("decision") == "O")
+            s_sa = sum(g.get("sa") or 0 for g in sgames)
+            s_ga = sum(g.get("ga") or 0 for g in sgames)
+            s_saves = sum(g.get("saves") or 0 for g in sgames)
+            s_toi = sum(g.get("toi") or 0 for g in sgames)
+            stats_rows.append({
+                "id": gid,
+                "name": name,
+                "team": season_teams.get(label) or team,
+                "season": label,
+                "gp": len(sgames),
+                "gs": s_gs,
+                "w": s_w,
+                "l": s_l,
+                "otl": s_otl,
+                "sv": (s_saves / s_sa) if s_sa else None,
+                "gaa": (s_ga * 60.0 / s_toi) if s_toi else None,
+                "sa": s_sa,
+                "ga": s_ga,
+            })
         index.append({
             "id": gid,
             "name": name,
