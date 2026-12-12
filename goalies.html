@@ -547,7 +547,7 @@ function personalLines(p) {
     weight,
     catches ? `Catches ${catches}` : '',
     draft,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(' | ');
 
   return [line1, line2].filter(Boolean);
 }
@@ -558,7 +558,7 @@ function renderWho() {
   const img = g.headshot
     ? `<img src="${g.headshot}" alt="" onerror="this.style.display='none'">`
     : '';
-  const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' · ');
+  const bits = [g.team || '', g.number ? '#' + g.number : '', 'G'].filter(Boolean).join(' | ');
   const personal = personalLines(g.personal || {})
     .map((line) => `<div>${escapeHtml(line)}</div>`).join('');
   $('who').innerHTML = `${img}
