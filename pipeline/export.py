@@ -9,7 +9,6 @@ The site loads index.js first, then pulls one goalie file at a time. That
 keeps the page fast even with 100+ goalies.
 """
 
-import html
 import json
 import math
 import os
@@ -49,21 +48,7 @@ COUNTRY_NAMES = {
 }
 
 SITE = "https://nhlgoalietracker.com"
-STATS_TEMPLATE = os.path.join(ROOT, "stats_template.html")
-STATS_PAGE = os.path.join(ROOT, "stats.html")
 SITEMAP = os.path.join(ROOT, "sitemap.xml")
-
-
-def _num(value, digits, signed=False):
-    if value is None:
-        return "—"
-    return f"{value:+.{digits}f}" if signed else f"{value:.{digits}f}"
-
-
-def _data(value, digits=4):
-    if value is None:
-        return ""
-    return f"{value:.{digits}f}"
 
 
 def _localized(value):
@@ -77,58 +62,11 @@ def _country_name(code):
     return COUNTRY_NAMES.get(code or "", code or "")
 
 
-def write_stats_page(rows):
-    """Static, crawlable stats page. Generated on every export."""
-    now = datetime.now(timezone.utc)
-    generated = f"Data updated {now:%b} {now.day}, {now.year}, {now:%H:%M} UTC"
-    labels = list(SEASON_LABELS.values())
-    latest = labels[-1]
-    season_order = {label: i for i, label in enumerate(labels)}
-    ordered = sorted(rows, key=lambda r: (
-        -season_order.get(r["season"], 0),
-        -r["gp"],
-        r["name"],
-    ))
-
-    options = []
-    for label in reversed(labels):
-        selected = " selected" if label == latest else ""
-        options.append(
-            f'<option value="{html.escape(label)}"{selected}>{html.escape(label)}</option>'
-        )
-
-    body = []
-    for r in ordered:
-        body.append(
-            f'<tr data-season="{html.escape(r["season"])}" '
-            f'data-gp="{r["gp"]}" data-gs="{r["gs"]}" '
-            f'data-w="{r["w"]}" data-l="{r["l"]}" data-otl="{r["otl"]}" '
-            f'data-gaa="{_data(r["gaa"])}" data-sv="{_data(r["sv"])}" '
-            f'data-ga="{r["ga"]}" data-sa="{r["sa"]}">'
-            f'<td><a href="goalies.html?goalie={r["id"]}">{html.escape(r["name"])}</a></td>'
-            f'<td>{html.escape(r["team"] or "—")}</td>'
-            f'<td>{r["gp"]}</td><td>{r["gs"]}</td>'
-            f'<td>{r["w"]}</td><td>{r["l"]}</td><td>{r["otl"]}</td>'
-            f'<td>{_num(r["gaa"], 2)}</td><td>{_num(r["sv"], 3)}</td>'
-            f'<td>{r["ga"]}</td><td>{r["sa"]}</td>'
-            "</tr>"
-        )
-
-    with open(STATS_TEMPLATE, encoding="utf-8") as fh:
-        page = fh.read()
-    page = page.replace("{{GENERATED}}", generated)
-    page = page.replace("{{SEASON_OPTIONS}}", "\n".join(options))
-    page = page.replace("<!-- STATS_ROWS -->", "\n".join(body))
-    with open(STATS_PAGE, "w", encoding="utf-8") as fh:
-        fh.write(page)
-
-
 def write_sitemap():
     """Refresh lastmod daily and include every indexable page."""
     today = datetime.now(timezone.utc).date().isoformat()
     pages = [
         ("/", "1.0", "daily"),
-        ("/stats.html", "0.9", "daily"),
         ("/board.html", "0.9", "daily"),
         ("/goalies.html", "0.9", "daily"),
         ("/about.html", "0.5", "monthly"),
@@ -392,7 +330,6 @@ def main():
     print(f"Exporting {len(goalie_ids)} goalies...")
 
     index = []
-    stats_rows = []
     total_files = 0
 
     for gid in goalie_ids:
@@ -435,14 +372,12 @@ def main():
         team = appearances[-1]["team_abbrev"]
 
         seasons = {}
-        season_teams = {}
         last_games, last_shots = [], []
         for season_key, label in SEASON_LABELS.items():
             games = []
             for r in appearances:
                 if r["season"] != season_key:
                     continue
-                season_teams[label] = r["team_abbrev"]
                 games.append({
                     "gameId": r["game_id"],
                     "date": r["game_date"],
@@ -580,33 +515,6 @@ def main():
                        for s in seasons.values() for g in s["games"])
         so_ga = sum((g.get("so") or {}).get("ga", 0)
                     for s in seasons.values() for g in s["games"])
-        # One stats row per season so the season picker can switch between
-        # them. With a single season this is the same table it has always been.
-        for label, season_data in seasons.items():
-            sgames = season_data["games"]
-            s_gs = sum(1 for g in sgames if g.get("started"))
-            s_w = sum(1 for g in sgames if g.get("decision") == "W")
-            s_l = sum(1 for g in sgames if g.get("decision") == "L")
-            s_otl = sum(1 for g in sgames if g.get("decision") == "O")
-            s_sa = sum(g.get("sa") or 0 for g in sgames)
-            s_ga = sum(g.get("ga") or 0 for g in sgames)
-            s_saves = sum(g.get("saves") or 0 for g in sgames)
-            s_toi = sum(g.get("toi") or 0 for g in sgames)
-            stats_rows.append({
-                "id": gid,
-                "name": name,
-                "team": season_teams.get(label) or team,
-                "season": label,
-                "gp": len(sgames),
-                "gs": s_gs,
-                "w": s_w,
-                "l": s_l,
-                "otl": s_otl,
-                "sv": (s_saves / s_sa) if s_sa else None,
-                "gaa": (s_ga * 60.0 / s_toi) if s_toi else None,
-                "sa": s_sa,
-                "ga": s_ga,
-            })
         index.append({
             "id": gid,
             "name": name,
@@ -651,10 +559,9 @@ def main():
         + ";\n",
     )
 
-    write_stats_page(stats_rows)
     write_sitemap()
 
-    print(f"Done. Wrote data/index.js, stats.html, sitemap.xml and {total_files} goalie files.")
+    print(f"Done. Wrote data/index.js, sitemap.xml and {total_files} goalie files.")
     conn.close()
 
 
